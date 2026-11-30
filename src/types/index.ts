@@ -163,6 +163,31 @@ export interface JournalEntry {
   tags?: string[];
 }
 
+// Voce dello storico ricerche (PR10): chiave univoca = symbol, non scade mai
+export interface SearchHistoryEntry {
+  symbol: string;               // uppercase, chiave univoca
+  companyName: string;
+  sector?: string;
+  searchedAt: string;           // ISO — prima ricerca del ticket
+  lastViewedAt: string;         // ISO — ultimo caricamento in Analyze (aggiornato a ogni apertura)
+  fetchedAt: string;            // ISO — ultimo refresh dati da FMP
+  financials: CompanyFinancials;
+  history?: HistoricalMetrics[];
+  provenance?: FieldProvenance;
+  analysis?: {                  // presente solo se l'analisi è stata fatta
+    ratios: FinancialRatios;
+    score: ValueInvestingScore;
+    analyzedAt: string;         // ISO
+  } | null;
+}
+
+// Bozza editabile di Analyze (PR10): vive nello store così i campi non si perdono uscendo dalla pagina
+export interface AnalyzeDraft {
+  financials: CompanyFinancials;
+  history?: HistoricalMetrics[];
+  provenance?: FieldProvenance | null;
+}
+
 // Store state
 export interface AppState {
   // Analisi corrente
@@ -171,6 +196,10 @@ export interface AppState {
   currentScore: ValueInvestingScore | null;
   currentProvenance: FieldProvenance | null;
   currentHistory: HistoricalMetrics[] | null;
+
+  // Storico ricerche (PR10, persistito) e bozza Analyze (PR10, session-only)
+  searchHistory: SearchHistoryEntry[];
+  analyzeDraft: AnalyzeDraft | null;
 
   // Portfolio
   portfolio: Portfolio;

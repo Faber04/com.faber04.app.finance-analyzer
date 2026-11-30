@@ -1,13 +1,15 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import {
+  AnalyzeDraft,
   AppState,
   CompanyFinancials,
   CriterionConfig,
   FieldProvenance,
   HistoricalMetrics,
   PortfolioPosition,
-  JournalEntry
+  JournalEntry,
+  SearchHistoryEntry
 } from '@/types';
 import { calculateFinancialRatios, analyzeValueInvesting } from '@/utils/financial-calculations';
 
@@ -50,17 +52,26 @@ interface AppStore extends AppState {
   // Actions per UI
   setLoading: (isLoading: boolean) => void;
   setError: (error: string | null) => void;
+
+  // PR10 — storico ricerche (persistito) e bozza Analyze (session-only)
+  upsertSearchHistory: (entry: SearchHistoryEntry) => void;
+  removeSearchHistory: (symbol: string) => void;
+  touchSearchHistory: (symbol: string) => void; // aggiorna solo lastViewedAt (cache hit)
+  saveSearchAnalysis: () => void; // salva ratios+score correnti nella voce dello storico del simbolo corrente
+  setAnalyzeDraft: (draft: AnalyzeDraft | null) => void;
 }
 
 export const useAppStore = create<AppStore>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       // Initial state
       currentAnalysis: null,
       currentRatios: null,
       currentScore: null,
       currentProvenance: null,
       currentHistory: null,
+      searchHistory: [],
+      analyzeDraft: null,
       portfolio: {
         positions: [],
         totalValue: 0,
@@ -167,13 +178,67 @@ export const useAppStore = create<AppStore>()(
       // UI
       setLoading: (isLoading) => set({ isLoading }),
       setError: (error) => set({ error }),
+
+      // PR10 — storico ricerche (persistito, non scade) e bozza Analyze
+      upsertSearchHistory: (entry) => {
+        set((state) => {
+          const idx = state.searchHistory.findIndex((e) => e.symbol === entry.symbol);
+          if (idx === -1) return { searchHistory: [entry, ...state.searchHistory] };
+          const next = [...state.searchHistory];
+          next[idx] = entry;
+          return { searchHistory: next };
+        });
+      },
+
+      removeSearchHistory: (symbol) => {
+        const sym = symbol.toUpperCase();
+        set((state) => ({
+          searchHistory: state.searchHistory.filter((e) => e.symbol !== sym),
+        }));
+      },
+
+      touchSearchHistory: (symbol) => {
+        const sym = symbol.toUpperCase();
+        const now = new Date().toISOString();
+        set((state) => ({
+          searchHistory: state.searchHistory.map((e) =>
+            e.symbol === sym ? { ...e, lastViewedAt: now } : e
+          ),
+        }));
+      },
+
+      saveSearchAnalysis: () => {
+        const { currentAnalysis, currentRatios, currentScore, searchHistory } = get();
+        if (!currentAnalysis || !currentRatios || !currentScore) return;
+        const analyzedAt = new Date().toISOString();
+        const ratios = currentRatios;
+        const score = currentScore;
+        set({
+          searchHistory: searchHistory.map((e) =>
+            e.symbol === currentAnalysis.symbol
+              ? { ...e, analysis: { ratios, score, analyzedAt } }
+              : e
+          ),
+        });
+      },
+
+      setAnalyzeDraft: (draft) => set({ analyzeDraft: draft }),
     }),
     {
       name: STORAGE_KEY,
-      version: 1,
+      version: 2,
+      // v1 → v2: aggiunge searchHistory allo stato esistente (partialize lo include)
+      migrate: (persistedState, version) => {
+        if (version < 2) {
+          return { ...(persistedState as object), searchHistory: [] } as never;
+        }
+        return persistedState as never;
+      },
       partialize: (state) => ({
         portfolio: state.portfolio,
         journalEntries: state.journalEntries,
+        searchHistory: state.searchHistory,
+        // analyzeDraft volutamente NON persistito: session-only (PR10)
       }),
     }
   )

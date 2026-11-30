@@ -62,16 +62,21 @@ export const AnalyzePage: React.FC = () => {
     currentHistory,
     isLoading,
     setAnalysis,
+    analyzeDraft,
+    setAnalyzeDraft,
+    upsertSearchHistory,
+    touchSearchHistory,
+    saveSearchAnalysis,
   } = useAppStore();
   const { t } = useTranslation();
   const [tab, setTab] = useState<AnalyzeTab>('single');
   const [isSearching, setIsSearching] = useState(false);
-
-  // Bozza editabile: popolata dall'hero (FMP) o a mano; l'analisi parte solo su "Analizza"
-  const [draft, setDraft] = useState<CompanyFinancials | null>(null);
-  const [draftHistory, setDraftHistory] = useState<HistoricalMetrics[] | undefined>(undefined);
-  const [draftProvenance, setDraftProvenance] = useState<FieldProvenance | null>(null);
   const [showResults, setShowResults] = useState(false);
+
+  // PR10: la bozza editabile vive nello store → i campi non si perdono uscendo da Analyze.
+  // L'analisi parte solo su "Analizza".
+  const draft = analyzeDraft?.financials ?? null;
+  const draftProvenance = analyzeDraft?.provenance ?? null;
 
   // Stato del Compare mode (screener multi-azienda dentro Analyze)
   const [isScreenerLoading, setIsScreenerLoading] = useState(false);
@@ -92,38 +97,65 @@ export const AnalyzePage: React.FC = () => {
 
   // PR13: un campo editato a mano passa a provenance 'manual' (non è più "mancante")
   const handleDraftChange = (patch: Partial<CompanyFinancials>) => {
-    setDraft((prev) => (prev ? { ...prev, ...patch } : prev));
-    if (draftProvenance) {
-      const manualPatch = Object.fromEntries(Object.keys(patch).map((k) => [k, 'manual'])) as FieldProvenance;
-      setDraftProvenance({ ...draftProvenance, ...manualPatch });
-    }
+    if (!analyzeDraft) return;
+    const manualPatch = Object.fromEntries(Object.keys(patch).map((k) => [k, 'manual'])) as FieldProvenance;
+    setAnalyzeDraft({
+      financials: { ...analyzeDraft.financials, ...patch },
+      history: analyzeDraft.history,
+      provenance: analyzeDraft.provenance ? { ...analyzeDraft.provenance, ...manualPatch } : analyzeDraft.provenance,
+    });
   };
 
-  const handleDataLoaded = (data: CompanyFinancials, history: HistoricalMetrics[], provenance: FieldProvenance) => {
-    setDraft(data);
-    setDraftHistory(history);
-    setDraftProvenance(provenance);
+  const handleDataLoaded = (
+    data: CompanyFinancials,
+    history: HistoricalMetrics[],
+    provenance: FieldProvenance,
+    fromCache = false
+  ) => {
+    setAnalyzeDraft({ financials: data, history, provenance });
     setShowResults(false);
+
+    // PR10: storico — cache hit → solo touch (no refetch); fetch nuova → upsert con fetchedAt nuovo
+    const existing = useAppStore.getState().searchHistory.find((e) => e.symbol === data.symbol);
+    if (fromCache && existing) {
+      touchSearchHistory(data.symbol);
+      if (existing.analysis) {
+        // analisi già fatta in precedenza → ripristina anche i risultati
+        setAnalysis(existing.financials, existing.history, existing.provenance);
+        setShowResults(true);
+      }
+      return;
+    }
+    const now = new Date().toISOString();
+    upsertSearchHistory({
+      symbol: data.symbol,
+      companyName: data.companyName,
+      sector: data.sector,
+      searchedAt: existing?.searchedAt ?? now,
+      lastViewedAt: now,
+      fetchedAt: now,
+      financials: data,
+      history,
+      provenance,
+      analysis: existing?.analysis ?? null,
+    });
   };
 
   const handleManualEntry = () => {
-    setDraft(emptyDraft());
-    setDraftHistory(undefined);
-    setDraftProvenance(null);
+    setAnalyzeDraft({ financials: emptyDraft(), history: undefined, provenance: null });
     setShowResults(false);
   };
 
   const handleAnalyze = () => {
-    if (!draft) return;
+    if (!analyzeDraft) return;
     // criteri fissi Graham/Buffett (DEFAULT_CRITERIA di default in analyzeValueInvesting)
-    setAnalysis(draft, draftHistory, draftProvenance ?? undefined);
+    setAnalysis(analyzeDraft.financials, analyzeDraft.history, analyzeDraft.provenance ?? undefined);
+    saveSearchAnalysis(); // PR10: salva ratios+score nella voce di storico del simbolo
     setShowResults(true);
   };
 
   const handleNewSearch = () => {
-    setDraft(null);
-    setDraftHistory(undefined);
-    setDraftProvenance(null);
+    setAnalyzeDraft(null);
     setShowResults(false);
   };
 
@@ -147,6 +179,21 @@ export const AnalyzePage: React.FC = () => {
         const ratios = calculateFinancialRatios(financials, outcome.value.provenance);
         const score = analyzeValueInvesting(financials, ratios, outcome.value.history, DEFAULT_CRITERIA, outcome.value.provenance);
         nextResults.push({ financials, ratios, score });
+        // PR10: ogni simbolo del compare finisce in storico con la sua analysis
+        const now = new Date().toISOString();
+        const prev = useAppStore.getState().searchHistory.find((e) => e.symbol === financials.symbol);
+        upsertSearchHistory({
+          symbol: financials.symbol,
+          companyName: financials.companyName,
+          sector: financials.sector,
+          searchedAt: prev?.searchedAt ?? now,
+          lastViewedAt: now,
+          fetchedAt: now,
+          financials,
+          history: outcome.value.history,
+          provenance: outcome.value.provenance,
+          analysis: { ratios, score, analyzedAt: now },
+        });
       } else {
         const reason = outcome.reason instanceof Error ? outcome.reason.message : String(outcome.reason);
         nextErrors.push(`${symbols[index]}: ${reason}`);

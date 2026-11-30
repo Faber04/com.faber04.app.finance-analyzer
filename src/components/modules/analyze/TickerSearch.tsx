@@ -2,13 +2,15 @@ import React, { useState } from 'react';
 import { Download, Loader2 } from 'lucide-react';
 import { Button, ErrorState, translateError } from '@/components/common';
 import { getCompanyFinancials } from '@/services';
+import { useAppStore } from '@/store';
 import { useTranslation } from '@/i18n';
 import { CompanyFinancials, FieldProvenance, HistoricalMetrics } from '@/types';
 import { toFullFinancials } from './toFullFinancials';
 
 interface TickerSearchProps {
   // PR7: l'hero CARICA i dati nel pannello (bozza editabile), non analizza
-  onDataLoaded: (data: CompanyFinancials, history: HistoricalMetrics[], provenance: FieldProvenance) => void;
+  // PR10: fromCache=true quando i dati arrivano dallo storico locale (nessuna chiamata API)
+  onDataLoaded: (data: CompanyFinancials, history: HistoricalMetrics[], provenance: FieldProvenance, fromCache?: boolean) => void;
   onSearchingChange?: (searching: boolean) => void;
 }
 
@@ -23,12 +25,21 @@ export const TickerSearch: React.FC<TickerSearchProps> = ({ onDataLoaded, onSear
     const clean = symbol.trim().toUpperCase();
     if (!clean || isLoading) return;
 
+    // PR10: cache — se il ticket è già in storico, carica da locale SENZA chiamata API
+    // (la voce non scade; l'unico modo per aggiornarla è il refresh dallo storico, PR11)
+    const cached = useAppStore.getState().searchHistory.find((e) => e.symbol === clean);
+    if (cached) {
+      useAppStore.getState().touchSearchHistory(clean); // aggiorna solo lastViewedAt
+      onDataLoaded(cached.financials, cached.history ?? [], cached.provenance ?? {}, true);
+      return;
+    }
+
     setIsLoading(true);
     onSearchingChange?.(true);
     setError(null);
     try {
       const result = await getCompanyFinancials(clean);
-      onDataLoaded(toFullFinancials(result.financials), result.history, result.provenance);
+      onDataLoaded(toFullFinancials(result.financials), result.history, result.provenance, false);
     } catch (err) {
       setError({ message: translateError(t, err, clean) });
     } finally {
