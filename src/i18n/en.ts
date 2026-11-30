@@ -116,6 +116,7 @@ export const en: Dictionary = {
   'ratios.roe': 'ROE',
   'ratios.roeInfo': 'Return on Equity. Ideal ≥ 15%',
   'ratios.roic': 'ROIC',
+  'ratios.roicInfo': 'Return on Invested Capital. Ideal ≥ 10%',
   'ratios.roa': 'ROA',
   'ratios.roaInfo': 'Return on Assets. Ideal ≥ 5%',
   'ratios.netMargin': 'Net Margin',
