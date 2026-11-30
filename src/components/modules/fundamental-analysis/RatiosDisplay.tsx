@@ -19,7 +19,10 @@ export const RatiosDisplay: React.FC<RatiosDisplayProps> = ({ ratios }) => {
     return good ? 'text-success-700 dark:text-success-400' : 'text-danger-700 dark:text-danger-400';
   };
 
-  const ratioGroups = [
+  const ratioGroups: {
+    title: string;
+    metrics: { label: string; value: string; good: boolean | null; info?: string }[];
+  }[] = [
     {
       title: t('ratios.valuation'),
       metrics: [
@@ -55,8 +58,7 @@ export const RatiosDisplay: React.FC<RatiosDisplayProps> = ({ ratios }) => {
         {
           label: t('ratios.roic'),
           value: fmt(ratios.roic, '%'),
-          good: ratios.roic === null ? null : ratios.roic >= 10,
-          info: t('ratios.roicInfo')
+          good: ratios.roic === null ? null : ratios.roic >= 10
         },
         {
           label: t('ratios.roa'),
@@ -129,7 +131,9 @@ export const RatiosDisplay: React.FC<RatiosDisplayProps> = ({ ratios }) => {
               <div key={metric.label} className="flex justify-between items-start">
                 <div className="flex-1">
                   <div className="text-sm text-gray-600 dark:text-gray-400">{metric.label}</div>
-                  <div className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">{metric.info}</div>
+                  {metric.info && (
+                    <div className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">{metric.info}</div>
+                  )}
                 </div>
                 <div
                   className={`text-xl font-bold ${getRatioColor(metric.good)}`}

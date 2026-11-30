@@ -15,13 +15,13 @@ export const CriteriaPanel: React.FC<CriteriaPanelProps> = ({ value }) => {
 
   return (
     <Card title={t('analyze.criteriaPanelTitle')} subtitle={t('analyze.criteriaPanelSubtitle')}>
-      <div className="overflow-x-auto">
-        <table className="min-w-full text-sm">
+      <div className="overflow-x-auto no-scrollbar">
+        <table className="w-full table-fixed text-sm">
           <thead>
             <tr className="text-left text-xs text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700 dark:border-gray-700">
-              <th scope="col" className="py-1.5 pr-4 font-medium">{t('analyze.colField')}</th>
-              <th scope="col" className="py-1.5 pr-4 font-medium">{t('analyze.colBenchmark')}</th>
-              <th scope="col" className="py-1.5 pr-4 font-medium">{t('analyze.colWeight')}</th>
+              <th scope="col" className="py-1.5 pr-4 font-medium w-2/5">{t('analyze.colField')}</th>
+              <th scope="col" className="py-1.5 pr-4 font-medium w-2/5">{t('analyze.colBenchmark')}</th>
+              <th scope="col" className="py-1.5 pr-4 font-medium w-1/5">{t('analyze.colWeight')}</th>
             </tr>
           </thead>
           <tbody>

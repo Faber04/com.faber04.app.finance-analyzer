@@ -92,6 +92,8 @@ export const TickerSearch: React.FC<TickerSearchProps> = ({ onDataLoaded, onSear
             message={error.message}
             onRetry={handleSearch}
             retryLabel={t('common.retry')}
+            onClose={() => setError(null)}
+            closeLabel={t('common.close')}
           />
         </div>
       )}

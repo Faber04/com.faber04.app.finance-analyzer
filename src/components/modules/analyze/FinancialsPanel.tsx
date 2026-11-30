@@ -117,12 +117,14 @@ export const FinancialsPanel: React.FC<FinancialsPanelProps> = ({ value, onChang
         {FIELD_GROUPS.map((group) => (
           <div key={group.sectionKey}>
             <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">{t(group.sectionKey)}</h4>
-            <div className="overflow-x-auto">
-              <table className="min-w-full text-sm">
+            {/* tabella w-full table-fixed: resta sempre dentro il Card, niente scroll
+                orizzontale (su mobile l'input date non esce più dal container) */}
+            <div className="overflow-x-auto no-scrollbar">
+              <table className="w-full table-fixed text-sm">
                 <thead>
                   <tr className="text-left text-xs text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700 dark:border-gray-700">
-                    <th scope="col" className="py-1.5 pr-4 font-medium">{t('analyze.colField')}</th>
-                    <th scope="col" className="py-1.5 pr-4 font-medium">{t('analyze.colValue')}</th>
+                    <th scope="col" className="py-1.5 pr-4 font-medium w-2/5">{t('analyze.colField')}</th>
+                    <th scope="col" className="py-1.5 pr-4 font-medium w-3/5">{t('analyze.colValue')}</th>
                   </tr>
                 </thead>
                 <tbody>

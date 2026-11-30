@@ -283,7 +283,10 @@ export const AnalyzePage: React.FC = () => {
 
       {/* Tab Single | Compare */}
       {/* PR12 mobile: tab scrollabili orizzontalmente se strette */}
-      <div className="flex gap-2 border-b border-gray-200 dark:border-gray-700 overflow-x-auto" role="tablist" aria-label={t('analyze.tabsLabel')}>
+      {/* overflow-y-hidden: con overflow-x-auto il asse Y diventa auto e i tab (-mb-px, border-b-2)
+          sporgendo di 1px facevano apparire la scrollbar verticale; no-scrollbar nasconde quella
+          orizzontale, lo scroll resta tattile */}
+      <div className="flex gap-2 border-b border-gray-200 dark:border-gray-700 overflow-x-auto overflow-y-hidden no-scrollbar" role="tablist" aria-label={t('analyze.tabsLabel')}>
         {tabs.map((tabItem) => {
           const Icon = tabItem.icon;
           const isActive = tab === tabItem.id;
@@ -297,7 +300,7 @@ export const AnalyzePage: React.FC = () => {
               onClick={() => setTab(tabItem.id)}
               type="button"
               className={`
-                flex items-center gap-2 px-4 py-2 -mb-px border-b-2 text-sm font-semibold transition-colors whitespace-nowrap shrink-0
+                flex items-center gap-2 px-3 sm:px-4 py-2 -mb-px border-b-2 text-sm font-semibold transition-colors whitespace-nowrap shrink-0
                 ${isActive
                   ? 'border-primary-600 text-primary-700 dark:text-primary-300'
                   : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-800 hover:border-gray-300 dark:hover:border-gray-600'}
@@ -436,6 +439,8 @@ export const AnalyzePage: React.FC = () => {
               message={screenerErrors.join(' · ')}
               onRetry={() => handleScreenerRun(lastScreenerSymbols)}
               retryLabel={t('common.retry')}
+              onClose={() => setScreenerErrors([])}
+              closeLabel={t('common.close')}
             />
           )}
 

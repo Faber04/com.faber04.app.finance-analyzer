@@ -128,3 +128,21 @@ body {
 .dark :where(a, [role='button'], [role='tab'], summary, [tabindex]:not([tabindex='-1'])):focus-visible {
   outline-color: #38bdf8; /* primary-400 */
 }
+
+/* Fix overflow mobile: gli input date non devono mai allargare il container
+   (il date picker nativo ha un min-content intrinseco che in tabella/grid
+   strette hacía uscire il campo dal bordo del pannello) */
+input[type='date'] {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Nasconde le scrollbar sui contenitori scrollabili orizzontalmente (tab Analyze,
+   tabelle dei pannelli): lo scroll resta tattile, nessuna barra visibile su mobile */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

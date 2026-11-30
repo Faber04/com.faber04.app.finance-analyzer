@@ -5,7 +5,7 @@ import {
   DollarSign,
   RefreshCw,
 } from "lucide-react";
-import { Card, Button, ErrorState, translateError } from "@/components/common";
+import { Card, Button, ConfirmDialog, ErrorState, translateError } from "@/components/common";
 import { useAppStore } from "@/store";
 import { useTranslation } from "@/i18n";
 import { PortfolioPosition } from "@/types";
@@ -21,6 +21,9 @@ export const PortfolioList: React.FC = () => {
   const { portfolio, removePosition, updatePortfolioPrice } = useAppStore();
   const { t } = useTranslation();
   const [positionToEdit, setPositionToEdit] =
+    useState<PortfolioPosition | null>(null);
+  // Modale custom di conferma eliminazione (niente window.confirm)
+  const [positionToDelete, setPositionToDelete] =
     useState<PortfolioPosition | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [refreshError, setRefreshError] = useState<string | null>(null);
@@ -52,10 +55,14 @@ export const PortfolioList: React.FC = () => {
   } = portfolio;
   const isPositive = totalGainLoss >= 0;
 
-  const handleDelete = (id: string) => {
-    if (window.confirm(t("portfolio.deleteConfirm"))) {
-      removePosition(id);
-    }
+  // PositionCard passa l'id: qui si risale alla posizione per la modale
+  const handleDeleteRequest = (id: string) => {
+    setPositionToDelete(positions.find((p) => p.id === id) ?? null);
+  };
+
+  const handleDeleteConfirm = () => {
+    if (positionToDelete) removePosition(positionToDelete.id);
+    setPositionToDelete(null);
   };
 
   // Nota: lo stato vuoto è gestito da PortfolioPage con EmptyState + CTA (PR5)
@@ -70,6 +77,8 @@ export const PortfolioList: React.FC = () => {
           message={refreshError}
           onRetry={handleRefreshPrices}
           retryLabel={t("common.retry")}
+          onClose={() => setRefreshError(null)}
+          closeLabel={t("common.close")}
         />
       )}
 
@@ -184,7 +193,7 @@ export const PortfolioList: React.FC = () => {
             key={position.id}
             position={position}
             onEdit={setPositionToEdit}
-            onDelete={handleDelete}
+            onDelete={handleDeleteRequest}
           />
         ))}
       </div>
@@ -194,6 +203,21 @@ export const PortfolioList: React.FC = () => {
         position={positionToEdit}
         onClose={() => setPositionToEdit(null)}
       />
+
+      {/* Conferma eliminazione (modale custom, niente window.confirm) */}
+      {positionToDelete && (
+        <ConfirmDialog
+          title={t("portfolio.deleteTitle")}
+          message={t("portfolio.deleteText", {
+            symbol: positionToDelete.symbol,
+            company: positionToDelete.companyName,
+          })}
+          confirmLabel={t("common.delete")}
+          cancelLabel={t("portfolio.cancel")}
+          onConfirm={handleDeleteConfirm}
+          onCancel={() => setPositionToDelete(null)}
+        />
+      )}
     </div>
   );
 };

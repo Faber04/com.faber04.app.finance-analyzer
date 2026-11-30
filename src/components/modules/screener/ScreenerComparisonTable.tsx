@@ -85,7 +85,7 @@ export const ScreenerComparisonTable: React.FC<ScreenerComparisonTableProps> = (
       title={t('screener.tableTitle')}
       subtitle={t('screener.tableSubtitle')}
     >
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto no-scrollbar">
         <table className="min-w-full text-sm">
           <thead>
             <tr className="border-b-2 border-gray-200 dark:border-gray-700 text-left text-gray-600 dark:text-gray-400">
