@@ -80,7 +80,7 @@ export const it: Dictionary = {
   'form.eps': 'EPS (Earnings Per Share)',
   'form.bvps': 'Book Value Per Share',
   'form.dps': 'Dividendo per Azione',
-  'form.roic': 'ROIC % (Return on Invested Capital)',
+  'form.roic': 'ROIC %',
   'form.currentPrice': 'Prezzo Corrente',
   'form.shares': 'Azioni in Circolazione',
   'form.marketCap': 'Market Cap',

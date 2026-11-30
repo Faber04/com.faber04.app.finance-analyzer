@@ -36,6 +36,10 @@ export default defineConfig({
         // HashRouter: basta servire index.html per la navigazione
         navigateFallback: '/app/finance-analyzer/index.html',
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
+        // BACKLOG Step 2: nuova versione si attiva subito (skipWaiting) e prende
+        // il controllo delle pagine aperte (clientsClaim) → main.tsx ricarica al controllerchange
+        skipWaiting: true,
+        clientsClaim: true,
       },
     }),
   ],

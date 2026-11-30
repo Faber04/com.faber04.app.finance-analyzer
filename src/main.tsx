@@ -18,5 +18,20 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`, {
       scope: import.meta.env.BASE_URL,
     });
+
+    // BACKLOG Step 2: refresh automatico su nuova versione — lo SW generato ha
+    // skipWaiting+clientsClaim (vite.config.ts), quindi al nuovo deploy il SW prende
+    // subito il controllo e la pagina si ricarica da sola (niente più app vecchia riaperta)
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (refreshing) return;
+      refreshing = true;
+      window.location.reload();
+    });
+
+    // controllo nouvelles versiones anche con app aperta (ogni ora)
+    setInterval(() => {
+      navigator.serviceWorker.getRegistration().then((r) => r?.update());
+    }, 60 * 60 * 1000);
   });
 }

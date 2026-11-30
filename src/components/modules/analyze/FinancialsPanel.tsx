@@ -140,18 +140,20 @@ export const FinancialsPanel: React.FC<FinancialsPanelProps> = ({ value, onChang
                       >
                         <td className="py-1.5 pr-4 text-gray-700 dark:text-gray-300 whitespace-nowrap">
                           {t(field.labelKey)}
+                          {/* BACKLOG Step 2: badge sotto il parametro SOLO su mobile (block <sm, inline ≥sm)
+                              → si guadagna spazio orizzontale per la colonna input (es. Report Date rientra nella viewport) */}
                           {isMissing && (
-                            <span className="ml-2 rounded bg-brand-amber/40 px-1.5 py-0.5 text-xs font-semibold text-yellow-900 dark:bg-brand-amber/60 dark:text-brand-navy">
+                            <span className="mt-1 block w-fit rounded bg-brand-amber/40 px-1.5 py-0.5 text-xs font-semibold text-yellow-900 sm:ml-2 sm:mt-0 sm:inline sm:w-auto dark:bg-brand-amber/60 dark:text-brand-navy">
                               {t('dataQuality.missingBadge')}
                             </span>
                           )}
                           {!isMissing && isZeroSuspect && (
-                            <span className="ml-2 rounded bg-yellow-100 px-1.5 py-0.5 text-xs text-yellow-800 dark:bg-yellow-500/20 dark:text-brand-amber">
+                            <span className="mt-1 block w-fit rounded bg-yellow-100 px-1.5 py-0.5 text-xs text-yellow-800 sm:ml-2 sm:mt-0 sm:inline sm:w-auto dark:bg-yellow-500/20 dark:text-brand-amber">
                               {t('dataQuality.zeroBadge')}
                             </span>
                           )}
                           {isOptionalMissing && (
-                            <span className="ml-2 rounded bg-gray-200 px-1.5 py-0.5 text-xs text-gray-600 dark:bg-gray-700 dark:text-gray-300">
+                            <span className="mt-1 block w-fit rounded bg-gray-200 px-1.5 py-0.5 text-xs text-gray-600 sm:ml-2 sm:mt-0 sm:inline sm:w-auto dark:bg-gray-700 dark:text-gray-300">
                               {t('dataQuality.optionalBadge')}
                             </span>
                           )}
