@@ -19,9 +19,9 @@ export const CriteriaPanel: React.FC<CriteriaPanelProps> = ({ value }) => {
         <table className="min-w-full text-sm">
           <thead>
             <tr className="text-left text-xs text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700 dark:border-gray-700">
-              <th className="py-1.5 pr-4 font-medium">{t('analyze.colField')}</th>
-              <th className="py-1.5 pr-4 font-medium">{t('analyze.colBenchmark')}</th>
-              <th className="py-1.5 pr-4 font-medium">{t('analyze.colWeight')}</th>
+              <th scope="col" className="py-1.5 pr-4 font-medium">{t('analyze.colField')}</th>
+              <th scope="col" className="py-1.5 pr-4 font-medium">{t('analyze.colBenchmark')}</th>
+              <th scope="col" className="py-1.5 pr-4 font-medium">{t('analyze.colWeight')}</th>
             </tr>
           </thead>
           <tbody>

@@ -40,7 +40,11 @@ export const HistoryRow: React.FC<HistoryRowProps> = ({
       onKeyDown={
         clickable
           ? (e) => {
-              if (e.key === 'Enter') onSelect?.(entry);
+              // PR15 a11y (2.1.1): role=button risponde a Enter e Space
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onSelect?.(entry);
+              }
             }
           : undefined
       }
