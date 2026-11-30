@@ -17,7 +17,7 @@ export default defineConfig({
       includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'],
       manifest: {
         name: "Finance Analyzer — The Value Investor's Cockpit",
-        short_name: 'FA Cockpit',
+        short_name: 'Finance Analyzer',
         description: 'Analisi value investing (Graham/Buffett): screener multi-azienda, portfolio e journal. Dati FMP, storico locale.',
         theme_color: '#0369a1',
         background_color: '#0a0f1c',

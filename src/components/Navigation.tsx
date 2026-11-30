@@ -5,6 +5,7 @@ import { TrendingUp, Search, Briefcase, BookOpen, Menu, X } from "lucide-react";
 import { LanguageSelector } from "./LanguageSelector";
 import { ThemeToggle } from "./ThemeToggle";
 import { useTranslation } from "@/i18n";
+import { version as appVersion } from "../../package.json";
 
 export const Navigation: React.FC = () => {
   const location = useLocation();
@@ -41,6 +42,10 @@ export const Navigation: React.FC = () => {
               <TrendingUp className="w-8 h-8 text-brand-teal" />
               <span className="text-xl font-bold text-brand-navy dark:text-gray-100">
                 Finance Analyzer
+              </span>
+              {/* versione in piccolo vicino al wordmark (fonte: package.json) */}
+              <span className="self-end mb-0.5 text-xs font-medium text-gray-400 dark:text-gray-500">
+                v{appVersion}
               </span>
             </Link>
           </div>
