@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { createPortal } from "react-dom";
 import { Link, useLocation } from "react-router-dom";
 import { TrendingUp, Search, Briefcase, BookOpen, Menu, X } from "lucide-react";
 import { LanguageSelector } from "./LanguageSelector";
@@ -18,6 +19,20 @@ export const Navigation: React.FC = () => {
   ];
 
   return (
+    <>
+      {/* BACKLOG Step 1 item 3: click fuori dal menu mobile lo chiude.
+          Overlay via portal su document.body: il nav ha backdrop-blur-xl, quindi un fixed
+          dentro il nav si comporterebbe da absolute (regola ERROR-010). z-30 = sotto il nav (z-40),
+          così header e menu restano cliccabili sopra l'overlay. */}
+      {isMobileMenuOpen &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-30 bg-black/20 md:hidden"
+            aria-hidden="true"
+            onClick={() => setIsMobileMenuOpen(false)}
+          />,
+          document.body
+        )}
     <nav className="bg-white/60 dark:bg-gray-900/50 backdrop-blur-xl shadow-soft dark:shadow-none border-b border-white/60 dark:border-white/10 sticky top-0 z-40">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
@@ -115,5 +130,6 @@ export const Navigation: React.FC = () => {
         </div>
       </div>
     </nav>
+    </>
   );
 };

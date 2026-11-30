@@ -156,14 +156,14 @@ export const FinancialsPanel: React.FC<FinancialsPanelProps> = ({ value, onChang
                             </span>
                           )}
                         </td>
-                        <td className="py-1.5 pr-4">
+                        <td className="py-1.5 pr-4 w-full">
                           <input
                             type={field.type}
                             aria-label={t(field.labelKey)}
                             step={field.type === 'number' ? '0.01' : undefined}
                             value={(value[field.name] as string | number | undefined) ?? ''}
                             onChange={(e) => handleChange(field.name, e.target.value, field.type)}
-                            className={`w-40 px-2 py-1 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 ${
+                            className={`w-full min-w-0 px-2 py-1 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 ${
                               isMissing
                                 ? 'border-brand-amber bg-brand-amber/5 dark:border-brand-amber/70'
                                 : 'border-gray-500 dark:border-gray-500'

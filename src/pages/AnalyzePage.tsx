@@ -311,7 +311,7 @@ export const AnalyzePage: React.FC = () => {
       </div>
 
       {tab === 'single' && (
-        <div role="tabpanel" id="analyze-panel-single" aria-labelledby="analyze-tab-single">
+        <div role="tabpanel" id="analyze-panel-single" aria-labelledby="analyze-tab-single" className="space-y-6">
           {showAnalysisSkeleton && <AnalysisSkeleton />}
 
           {!showAnalysisSkeleton && !draft && (

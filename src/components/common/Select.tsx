@@ -26,7 +26,7 @@ export const Select: React.FC<SelectProps> = ({
   const describedBy = error ? errorId : helperText ? helperId : undefined;
 
   return (
-    <div className="w-full">
+    <div className="w-full min-w-0">
       {label && (
         <label htmlFor={selectId} className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
           {label}
@@ -38,7 +38,7 @@ export const Select: React.FC<SelectProps> = ({
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
           className={`
-            w-full appearance-none px-4 py-2 pr-10 border rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100
+            w-full min-w-0 appearance-none px-4 py-2 pr-10 border rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100
             focus:ring-2 focus:ring-primary-500 focus:border-transparent cursor-pointer
             disabled:bg-gray-100 dark:disabled:bg-gray-700 disabled:cursor-not-allowed
             ${error ? 'border-danger-600 dark:border-danger-400' : 'border-gray-500 dark:border-gray-500'}
