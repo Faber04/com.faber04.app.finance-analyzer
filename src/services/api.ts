@@ -31,6 +31,7 @@ const BASE_URL = 'https://financialmodelingprep.com/stable';
  */
 export type FmpErrorCode =
   | 'invalid-key'   // 401/403: API key mancante o non valida
+  | 'premium'       // 402: endpoint/parametro premium non incluso nel piano (es. limit > 5 sul free)
   | 'rate-limit'    // 429: quota/rate limit superato
   | 'not-found'     // array vuoto: ticker inesistente
   | 'network'       // fetch fallita: offline o DNS
@@ -63,13 +64,26 @@ export async function fetchFromFmp<T>(endpoint: string): Promise<T> {
   }
 
   if (!response.ok) {
+    // conserva il messaggio di errore del server (es. "Premium Query Parameter: limit ..."):
+    // serve a fmp.ts per distinguere i parametri premium e applicare il fallback
+    let detail = '';
+    try {
+      const body = await response.json();
+      const msg = body?.['Error Message'] ?? body?.message;
+      if (typeof msg === 'string') detail = msg;
+    } catch {
+      // body non JSON: ignora
+    }
     if (response.status === 401 || response.status === 403) {
-      throw new FmpApiError('invalid-key', 'Invalid or missing FMP API key.', response.status);
+      throw new FmpApiError('invalid-key', detail || 'Invalid or missing FMP API key.', response.status);
+    }
+    if (response.status === 402) {
+      throw new FmpApiError('premium', detail || 'Premium endpoint or parameter not included in the current subscription.', response.status);
     }
     if (response.status === 429) {
       throw new FmpApiError('rate-limit', 'API rate limit reached. Wait a moment, then retry.', response.status);
     }
-    throw new FmpApiError('server', `API server error (status ${response.status})`, response.status);
+    throw new FmpApiError('server', detail || `API server error (status ${response.status})`, response.status);
   }
 
   return response.json();

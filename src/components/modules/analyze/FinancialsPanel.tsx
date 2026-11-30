@@ -1,7 +1,9 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Card } from '@/components/common';
 import { useTranslation } from '@/i18n';
-import { CompanyFinancials } from '@/types';
+import { CompanyFinancials, FieldProvenance } from '@/types';
+import { assessDataQuality, ANALYSIS_FIELD_LABEL_KEY } from '@/utils/data-quality';
+import { AlertTriangle } from 'lucide-react';
 
 // Campi del pannello dati, raggruppati per sezione (PR7: tabella editabile inline)
 const FIELD_GROUPS: {
@@ -23,6 +25,7 @@ const FIELD_GROUPS: {
     fields: [
       { name: 'revenue', labelKey: 'form.revenue', type: 'number' },
       { name: 'netIncome', labelKey: 'form.netIncome', type: 'number' },
+      { name: 'roic', labelKey: 'form.roic', type: 'number' },
     ],
   },
   {
@@ -59,11 +62,21 @@ const FIELD_GROUPS: {
 interface FinancialsPanelProps {
   value: CompanyFinancials;
   onChange: (patch: Partial<CompanyFinancials>) => void;
+  // PR13: se presente, i campi mancanti vengono evidenziati e riepilogati in testa
+  provenance?: FieldProvenance | null;
 }
 
 // Pannello unico dei dati fondamentali: tabella compatta, editabile inline (PR7)
-export const FinancialsPanel: React.FC<FinancialsPanelProps> = ({ value, onChange }) => {
+export const FinancialsPanel: React.FC<FinancialsPanelProps> = ({ value, onChange, provenance }) => {
   const { t } = useTranslation();
+
+  // PR13: qualità dei dati in arrivo (campi necessari mancanti / zero sospetti)
+  const quality = useMemo(() => assessDataQuality(value, provenance), [value, provenance]);
+  const missingSet = useMemo(() => new Set(quality.missing), [quality]);
+  const zeroSuspectSet = useMemo(() => new Set(quality.zeroSuspect), [quality]);
+  const optionalSet = useMemo(() => new Set(quality.optionalMissing), [quality]);
+  const fieldLabels = (fields: string[]) =>
+    fields.map((f) => t(ANALYSIS_FIELD_LABEL_KEY[f] ?? f)).join(', ');
 
   const handleChange = (name: keyof CompanyFinancials, raw: string, type: 'number' | 'text' | 'date') => {
     if (type === 'number') {
@@ -77,6 +90,30 @@ export const FinancialsPanel: React.FC<FinancialsPanelProps> = ({ value, onChang
   return (
     <Card title={t('analyze.dataPanelTitle')} subtitle={t('analyze.dataPanelSubtitle')}>
       <div className="space-y-5">
+        {/* PR13: riepilogo dati mancanti/sospetti (visibile solo con provenance, es. dati FMP) */}
+        {(quality.missingCount > 0 || quality.zeroSuspect.length > 0) && (
+          <div
+            className="rounded-lg border border-brand-amber/60 bg-brand-amber/10 px-4 py-3 text-sm dark:bg-brand-amber/20"
+            role="alert"
+          >
+            {quality.missingCount > 0 && (
+              <p className="flex items-start gap-2 font-semibold text-yellow-800 dark:text-brand-amber">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                {t('dataQuality.summary', { count: quality.missingCount, fields: fieldLabels(quality.missing) })}
+              </p>
+            )}
+            {quality.zeroSuspect.length > 0 && (
+              <p className="mt-1 text-yellow-700 dark:text-brand-amber/80">
+                {t('dataQuality.zeroSuspect', { fields: fieldLabels(quality.zeroSuspect) })}
+              </p>
+            )}
+            {quality.optionalMissing.length > 0 && (
+              <p className="mt-1 text-gray-600 dark:text-gray-400">
+                {t('dataQuality.optionalSummary', { fields: fieldLabels(quality.optionalMissing) })}
+              </p>
+            )}
+          </div>
+        )}
         {FIELD_GROUPS.map((group) => (
           <div key={group.sectionKey}>
             <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">{t(group.sectionKey)}</h4>
@@ -89,21 +126,53 @@ export const FinancialsPanel: React.FC<FinancialsPanelProps> = ({ value, onChang
                   </tr>
                 </thead>
                 <tbody>
-                  {group.fields.map((field) => (
-                    <tr key={field.name} className="border-b border-gray-100 dark:border-gray-800">
-                      <td className="py-1.5 pr-4 text-gray-700 dark:text-gray-300 whitespace-nowrap">{t(field.labelKey)}</td>
-                      <td className="py-1.5 pr-4">
-                        <input
-                          type={field.type}
-                          aria-label={t(field.labelKey)}
-                          step={field.type === 'number' ? '0.01' : undefined}
-                          value={(value[field.name] as string | number | undefined) ?? ''}
-                          onChange={(e) => handleChange(field.name, e.target.value, field.type)}
-                          className="w-40 px-2 py-1 border border-gray-300 dark:border-gray-600 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
-                        />
-                      </td>
-                    </tr>
-                  ))}
+                  {group.fields.map((field) => {
+                    // PR13: evidenzia i campi necessari mancanti (o con 0 sospetto)
+                    const isMissing = missingSet.has(field.name);
+                    const isZeroSuspect = zeroSuspectSet.has(field.name);
+                    const isOptionalMissing = !isMissing && !isZeroSuspect && optionalSet.has(field.name);
+                    return (
+                      <tr
+                        key={field.name}
+                        className={`border-b border-gray-100 dark:border-gray-800 ${
+                          isMissing ? 'bg-brand-amber/10 dark:bg-brand-amber/10' : ''
+                        }`}
+                      >
+                        <td className="py-1.5 pr-4 text-gray-700 dark:text-gray-300 whitespace-nowrap">
+                          {t(field.labelKey)}
+                          {isMissing && (
+                            <span className="ml-2 rounded bg-brand-amber/40 px-1.5 py-0.5 text-xs font-semibold text-yellow-900 dark:bg-brand-amber/60 dark:text-brand-navy">
+                              {t('dataQuality.missingBadge')}
+                            </span>
+                          )}
+                          {!isMissing && isZeroSuspect && (
+                            <span className="ml-2 rounded bg-yellow-100 px-1.5 py-0.5 text-xs text-yellow-800 dark:bg-yellow-500/20 dark:text-brand-amber">
+                              {t('dataQuality.zeroBadge')}
+                            </span>
+                          )}
+                          {isOptionalMissing && (
+                            <span className="ml-2 rounded bg-gray-200 px-1.5 py-0.5 text-xs text-gray-600 dark:bg-gray-700 dark:text-gray-300">
+                              {t('dataQuality.optionalBadge')}
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-1.5 pr-4">
+                          <input
+                            type={field.type}
+                            aria-label={t(field.labelKey)}
+                            step={field.type === 'number' ? '0.01' : undefined}
+                            value={(value[field.name] as string | number | undefined) ?? ''}
+                            onChange={(e) => handleChange(field.name, e.target.value, field.type)}
+                            className={`w-40 px-2 py-1 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 ${
+                              isMissing
+                                ? 'border-brand-amber bg-brand-amber/5 dark:border-brand-amber/70'
+                                : 'border-gray-300 dark:border-gray-600'
+                            }`}
+                          />
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

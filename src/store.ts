@@ -74,8 +74,9 @@ export const useAppStore = create<AppStore>()(
 
       // Analisi
       setAnalysis: (data, history, provenance, criteria) => {
-        const ratios = calculateFinancialRatios(data);
-        const score = analyzeValueInvesting(data, ratios, history, criteria);
+        // PR13: la provenance rende i calcoli null-safe sui campi mancanti (N/A, non 0 fittizi)
+        const ratios = calculateFinancialRatios(data, provenance);
+        const score = analyzeValueInvesting(data, ratios, history, criteria, provenance);
 
         set({
           currentAnalysis: data,

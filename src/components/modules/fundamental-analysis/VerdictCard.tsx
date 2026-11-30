@@ -2,6 +2,7 @@ import React from 'react';
 import { Card } from '@/components/common';
 import { FieldProvenance, HistoricalMetrics, ProvenanceSource, ValueInvestingScore } from '@/types';
 import { useTranslation } from '@/i18n';
+import { ANALYSIS_FIELD_LABEL_KEY } from '@/utils/data-quality';
 import { CheckCircle2, MinusCircle, XCircle, AlertTriangle } from 'lucide-react';
 import { Line, LineChart, ResponsiveContainer, YAxis } from 'recharts';
 
@@ -73,6 +74,11 @@ export const VerdictCard: React.FC<VerdictCardProps> = ({ score, history, report
     }
   }
   const hasProvenance = provenance && Object.keys(provenance).length > 0;
+
+  // PR13: campi con provenance 'missing' — dati necessari mancanti nell'analisi
+  const missingFields = provenance
+    ? Object.keys(provenance).filter((k) => provenance[k] === 'missing')
+    : [];
 
   const passedCount = score.criteria.filter((c) => c.status === 'pass').length;
   const naCount = score.criteria.filter((c) => c.status === 'na').length;
@@ -170,6 +176,15 @@ export const VerdictCard: React.FC<VerdictCardProps> = ({ score, history, report
                 derived: provCounts.derived,
                 missing: provCounts.missing,
                 manual: provCounts.manual,
+              })}
+            </p>
+          )}
+
+          {/* PR13: elenco nominativo dei campi mancanti */}
+          {missingFields.length > 0 && (
+            <p className="mt-1 text-xs font-medium text-yellow-700 dark:text-brand-amber">
+              {t('dataQuality.missingInVerdict', {
+                fields: missingFields.map((f) => t(ANALYSIS_FIELD_LABEL_KEY[f] ?? f)).join(', '),
               })}
             </p>
           )}

@@ -26,6 +26,7 @@ export interface CompanyFinancials {
   sharesOutstanding: number; // in milioni
   marketCap?: number; // in milioni; se presente il P/S si calcula da qui, non dalle azioni
   dcf?: number; // DCF per azione (FMP profile.dcf)
+  roic?: number; // ROIC % (da key-metrics FMP o derivato NOPAT / capitale investito)
   currency?: string; // valuta del titolo (es. 'USD')
 
   // Date
@@ -41,6 +42,7 @@ export interface FinancialRatios {
 
   // Profittabilità
   roe: number | null; // Return on Equity %
+  roic: number | null; // Return on Invested Capital % — NOPAT / (debito + equity − cassa); non gonfiato dalla leva
   roa: number | null; // Return on Assets %
   netProfitMargin: number | null;
 

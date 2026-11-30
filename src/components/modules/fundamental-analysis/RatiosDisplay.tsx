@@ -53,6 +53,12 @@ export const RatiosDisplay: React.FC<RatiosDisplayProps> = ({ ratios }) => {
           info: t('ratios.roeInfo')
         },
         {
+          label: t('ratios.roic'),
+          value: fmt(ratios.roic, '%'),
+          good: ratios.roic === null ? null : ratios.roic >= 10,
+          info: t('ratios.roicInfo')
+        },
+        {
           label: t('ratios.roa'),
           value: fmt(ratios.roa, '%'),
           good: ratios.roa === null ? null : ratios.roa >= 5,

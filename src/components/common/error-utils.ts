@@ -12,6 +12,8 @@ export function errorToKey(err: unknown, symbol?: string): TranslatedError {
     switch (err.code) {
       case 'invalid-key':
         return { key: 'errors.invalidKey' };
+      case 'premium':
+        return { key: 'errors.premium' };
       case 'rate-limit':
         return { key: 'errors.rateLimit' };
       case 'not-found':

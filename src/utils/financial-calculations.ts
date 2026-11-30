@@ -2,12 +2,14 @@ import {
   CompanyFinancials,
   CriterionConfig,
   CriterionDirection,
+  FieldProvenance,
   FinancialRatios,
   HistoricalMetrics,
   HistoricalTrend,
   ScoreCriterion,
   ValueInvestingScore,
 } from '@/types';
+import { unavailableAwareNumber } from './data-quality';
 
 const isValid = (v: number | null | undefined): v is number =>
   typeof v === 'number' && isFinite(v);
@@ -19,46 +21,69 @@ const safeDiv = (a: number | null | undefined, b: number | null | undefined): nu
 /**
  * Calcola tutti i ratio finanziari fondamentali.
  * Ogni ratio è null-safe: torna null quando il dato manca, mai 0 arbitrario.
+ * PR13: con `provenance` un campo mancante (o 0 sospetto da API) è null → N/A,
+ * non viene usato come 0 fittizio nei calcoli.
  */
-export const calculateFinancialRatios = (data: CompanyFinancials): FinancialRatios => {
+export const calculateFinancialRatios = (
+  data: CompanyFinancials,
+  provenance?: FieldProvenance | null
+): FinancialRatios => {
+  // PR13: getter provenance-aware (senza provenance il comportamento è invariato)
+  const num = unavailableAwareNumber(data, provenance);
+  const marketCapField = num('marketCap');
+  const shares = num('sharesOutstanding');
+  const price = num('currentPrice');
+  const eps = num('eps');
+  const bvps = num('bookValuePerShare');
+  const revenue = num('revenue');
+  const netIncome = num('netIncome');
+  const totalAssets = num('totalAssets');
+  const equity = num('shareholdersEquity');
+  const ltd = num('longTermDebt');
+  const currAssets = num('currentAssets');
+  const currLiab = num('currentLiabilities');
+  const inventory = num('inventory');
+  const dps = num('dividendPerShare');
+
   // Market cap: prima da API (campo marketCap), altrimenti derivato da prezzo × azioni
   const marketCap =
-    isValid(data.marketCap) && data.marketCap > 0
-      ? data.marketCap
-      : isValid(data.sharesOutstanding) && data.sharesOutstanding > 0 && isValid(data.currentPrice)
-        ? data.currentPrice * data.sharesOutstanding
+    marketCapField !== null && marketCapField > 0
+      ? marketCapField
+      : shares !== null && shares > 0 && price !== null
+        ? price * shares
         : null;
 
   return {
     // Valutazione
-    pe: isValid(data.eps) && data.eps > 0 ? safeDiv(data.currentPrice, data.eps) : null, // N/A se EPS ≤ 0
-    pb: safeDiv(data.currentPrice, data.bookValuePerShare), // N/A se BVPS mancante
-    ps: marketCap !== null ? safeDiv(marketCap, data.revenue) : null, // da marketCap, non da sharesOutstanding
+    pe: eps !== null && eps > 0 ? safeDiv(price, eps) : null, // N/A se EPS ≤ 0
+    pb: safeDiv(price, bvps), // N/A se BVPS mancante
+    ps: marketCap !== null ? safeDiv(marketCap, revenue) : null, // da marketCap, non da sharesOutstanding
 
     // Profittabilità
-    roe: safeDiv(isValid(data.netIncome) ? data.netIncome * 100 : null, data.shareholdersEquity),
-    roa: safeDiv(isValid(data.netIncome) ? data.netIncome * 100 : null, data.totalAssets),
-    netProfitMargin: safeDiv(isValid(data.netIncome) ? data.netIncome * 100 : null, data.revenue),
+    roe: safeDiv(netIncome !== null ? netIncome * 100 : null, equity),
+    roic: num('roic'), // ROIC % — non gonfiato dalla leva (a differenza del ROE)
+    roa: safeDiv(netIncome !== null ? netIncome * 100 : null, totalAssets),
+    netProfitMargin: safeDiv(netIncome !== null ? netIncome * 100 : null, revenue),
 
     // Solidità finanziaria
     debtToEquity:
-      isValid(data.shareholdersEquity) && data.shareholdersEquity > 0
-        ? safeDiv(data.longTermDebt, data.shareholdersEquity)
+      equity !== null && equity > 0
+        ? safeDiv(ltd, equity)
         : null, // N/A se equity ≤ 0: un dato mancante non deve mai passare il test
-    currentRatio: safeDiv(data.currentAssets, data.currentLiabilities),
+    currentRatio: safeDiv(currAssets, currLiab),
     quickRatio:
-      isValid(data.inventory)
-        ? safeDiv(data.currentAssets - data.inventory, data.currentLiabilities)
+      inventory !== null
+        ? safeDiv(currAssets !== null ? currAssets - inventory : null, currLiab)
         : null, // usa l'inventario reale; se manca il ratio è N/A
 
     // Dividendi
     dividendYield:
-      isValid(data.dividendPerShare) && data.dividendPerShare > 0 && isValid(data.currentPrice) && data.currentPrice > 0
-        ? (data.dividendPerShare / data.currentPrice) * 100
+      dps !== null && dps > 0 && price !== null && price > 0
+        ? (dps / price) * 100
         : null,
     payoutRatio:
-      isValid(data.dividendPerShare) && data.dividendPerShare > 0 && isValid(data.eps) && data.eps > 0
-        ? (data.dividendPerShare / data.eps) * 100
+      dps !== null && dps > 0 && eps !== null && eps > 0
+        ? (dps / eps) * 100
         : null,
   };
 };
@@ -69,7 +94,9 @@ export const DEFAULT_CRITERIA: CriterionConfig[] = [
   { id: 'pe', nameKey: 'criteria.pe', weight: 10, threshold: 15, direction: 'lt', editable: true },
   { id: 'pb', nameKey: 'criteria.pb', weight: 5, threshold: 1.5, direction: 'lt', editable: true },
   { id: 'ps', nameKey: 'criteria.ps', weight: 5, threshold: 3, direction: 'lt', editable: true },
-  { id: 'roe', nameKey: 'criteria.roe', weight: 10, threshold: 15, direction: 'ge', unit: '%', editable: true },
+  // ROIC pesa come il ROE (5+5): il ROE è gonfiato dalla leva, il ROIC no — entrambi utili, pesati metà
+  { id: 'roe', nameKey: 'criteria.roe', weight: 5, threshold: 15, direction: 'ge', unit: '%', editable: true },
+  { id: 'roic', nameKey: 'criteria.roic', weight: 5, threshold: 10, direction: 'ge', unit: '%', editable: true },
   { id: 'roe10y', nameKey: 'criteria.roe10y', weight: 10, threshold: 10, direction: 'ge', unit: '%', editable: true },
   { id: 'netMargin', nameKey: 'criteria.netMargin', weight: 5, threshold: 10, direction: 'ge', unit: '%', editable: true },
   { id: 'de', nameKey: 'criteria.de', weight: 10, threshold: 0.5, direction: 'lt', editable: true },
@@ -132,41 +159,51 @@ export const analyzeValueInvesting = (
   data: CompanyFinancials,
   ratios: FinancialRatios,
   historical?: HistoricalMetrics[],
-  criteria: CriterionConfig[] = DEFAULT_CRITERIA
+  criteria: CriterionConfig[] = DEFAULT_CRITERIA,
+  provenance?: FieldProvenance | null
 ): ValueInvestingScore => {
   const roe10yMin = criteria.find((c) => c.id === 'roe10y')?.threshold ?? 10;
   const trend = historical ? calculateHistoricalTrend(historical, roe10yMin) : null;
   const currency = data.currency ?? 'USD';
-  const price = isValid(data.currentPrice) ? data.currentPrice : null;
+  // PR13: getter provenance-aware — campo mancante → null → criterio N/A (mai 0 fittizio)
+  const num = unavailableAwareNumber(data, provenance);
+  const price = num('currentPrice');
+  const eps = num('eps');
+  const bvps = num('bookValuePerShare');
+  const shares = num('sharesOutstanding');
+  const currAssets = num('currentAssets');
+  const totalLiab = num('totalLiabilities');
+  const dcf = num('dcf');
   const fmtC = (v: number | null): string => (v === null ? 'N/A' : formatCurrency(v, 2, false, currency));
 
   // Graham Number: √(22.5 · EPS · BVPS), valido solo con EPS > 0 e BVPS > 0
   const grahamNumber =
-    isValid(data.eps) && data.eps > 0 && isValid(data.bookValuePerShare) && data.bookValuePerShare > 0
-      ? Math.sqrt(22.5 * data.eps * data.bookValuePerShare)
+    eps !== null && eps > 0 && bvps !== null && bvps > 0
+      ? Math.sqrt(22.5 * eps * bvps)
       : null;
 
   // NCAV net-net per azione: ⅔ · (currentAssets − totalLiabilities) / shares
   const ncavPerShare =
-    isValid(data.sharesOutstanding) && data.sharesOutstanding > 0
-      ? safeDiv(data.currentAssets - data.totalLiabilities, data.sharesOutstanding)
+    shares !== null && shares > 0 && currAssets !== null && totalLiab !== null
+      ? safeDiv(currAssets - totalLiab, shares)
       : null;
   const ncavThreshold = ncavPerShare !== null ? (2 / 3) * ncavPerShare : null;
 
   // Valore numerico grezzo per ogni criterio (null = N/A)
   const rawValue: Record<string, number | null> = {
-    eps: isValid(data.eps) ? data.eps : null,
+    eps,
     pe: ratios.pe,
     pb: ratios.pb,
     ps: ratios.ps,
     roe: ratios.roe,
+    roic: ratios.roic,
     netMargin: ratios.netProfitMargin,
     de: ratios.debtToEquity,
     current: ratios.currentRatio,
     // criteri derivati: rapporto prezzo/soglia (pass se < 1)
     graham: price !== null && grahamNumber !== null && grahamNumber > 0 ? price / grahamNumber : null,
     ncav: price !== null && ncavThreshold !== null && ncavThreshold > 0 ? price / ncavThreshold : null,
-    dcf: price !== null && isValid(data.dcf) && data.dcf > 0 ? price / (0.7 * data.dcf) : null,
+    dcf: price !== null && dcf !== null && dcf > 0 ? price / (0.7 * dcf) : null,
   };
 
   const criteriaOut: ScoreCriterion[] = criteria.map((cfg) => {
@@ -191,7 +228,7 @@ export const analyzeValueInvesting = (
       const derived =
         cfg.id === 'graham' ? grahamNumber
         : cfg.id === 'ncav' ? ncavThreshold
-        : isValid(data.dcf) && data.dcf > 0 ? 0.7 * data.dcf
+        : dcf !== null && dcf > 0 ? 0.7 * dcf
         : null;
       if (price === null || derived === null) status = 'na';
       else if (derived <= 0) status = 'fail'; // soglia derivata ≤ 0: il prezzo non può stare sotto

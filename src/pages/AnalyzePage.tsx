@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Button, EmptyState, ErrorState } from '@/components/common';
 import { useAppStore } from '@/store';
 import { RatiosDisplay, VerdictCard } from '@/components/modules/fundamental-analysis';
@@ -16,13 +16,14 @@ import {
 import { toFullFinancials } from '@/components/modules/analyze/toFullFinancials';
 import { getCompanyFinancials } from '@/services';
 import { calculateFinancialRatios, analyzeValueInvesting, DEFAULT_CRITERIA } from '@/utils/financial-calculations';
+import { assessDataQuality, ANALYSIS_FIELD_LABEL_KEY } from '@/utils/data-quality';
 import { useTranslation } from '@/i18n';
 import {
   CompanyFinancials,
   FieldProvenance,
   HistoricalMetrics,
 } from '@/types';
-import { CheckCircle2, Search, Layers, Play, RotateCcw } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Search, Layers, Play, RotateCcw } from 'lucide-react';
 
 type AnalyzeTab = 'single' | 'compare';
 
@@ -81,6 +82,23 @@ export const AnalyzePage: React.FC = () => {
   const hasVisibleAnalysis = Boolean(showResults && currentRatios && currentScore && currentAnalysis);
   const showAnalysisSkeleton = tab === 'single' && (isSearching || isLoading);
 
+  // PR13: verifica dati in arrivo — campi necessari all'analisi quantitativa che mancano
+  const quality = useMemo(
+    () => (draft ? assessDataQuality(draft, draftProvenance) : null),
+    [draft, draftProvenance]
+  );
+  const missingLabels = (fields: string[]) =>
+    fields.map((f) => t(ANALYSIS_FIELD_LABEL_KEY[f] ?? f)).join(', ');
+
+  // PR13: un campo editato a mano passa a provenance 'manual' (non è più "mancante")
+  const handleDraftChange = (patch: Partial<CompanyFinancials>) => {
+    setDraft((prev) => (prev ? { ...prev, ...patch } : prev));
+    if (draftProvenance) {
+      const manualPatch = Object.fromEntries(Object.keys(patch).map((k) => [k, 'manual'])) as FieldProvenance;
+      setDraftProvenance({ ...draftProvenance, ...manualPatch });
+    }
+  };
+
   const handleDataLoaded = (data: CompanyFinancials, history: HistoricalMetrics[], provenance: FieldProvenance) => {
     setDraft(data);
     setDraftHistory(history);
@@ -125,8 +143,9 @@ export const AnalyzePage: React.FC = () => {
     settled.forEach((outcome, index) => {
       if (outcome.status === 'fulfilled') {
         const financials = toFullFinancials(outcome.value.financials);
-        const ratios = calculateFinancialRatios(financials);
-        const score = analyzeValueInvesting(financials, ratios, outcome.value.history);
+        // PR13: provenance-aware — i campi mancanti vanno in N/A, non in 0 fittizi
+        const ratios = calculateFinancialRatios(financials, outcome.value.provenance);
+        const score = analyzeValueInvesting(financials, ratios, outcome.value.history, DEFAULT_CRITERIA, outcome.value.provenance);
         nextResults.push({ financials, ratios, score });
       } else {
         const reason = outcome.reason instanceof Error ? outcome.reason.message : String(outcome.reason);
@@ -201,7 +220,8 @@ export const AnalyzePage: React.FC = () => {
             <>
               <FinancialsPanel
                 value={draft}
-                onChange={(patch) => setDraft((prev) => (prev ? { ...prev, ...patch } : prev))}
+                provenance={draftProvenance}
+                onChange={handleDraftChange}
               />
               <CriteriaPanel value={DEFAULT_CRITERIA} />
             </>
@@ -231,6 +251,19 @@ export const AnalyzePage: React.FC = () => {
               />
             )}
           </div>
+
+          {/* PR13: banner non bloccante se mancano dati necessari all'analisi quantitativa */}
+          {quality && quality.missingCount > 0 && (
+            <div
+              className="flex items-start gap-2 rounded-lg border border-brand-amber/60 bg-brand-amber/10 px-4 py-3 text-sm dark:bg-brand-amber/20"
+              role="alert"
+            >
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-yellow-700 dark:text-brand-amber" />
+              <p className="text-yellow-800 dark:text-brand-amber">
+                {t('dataQuality.bannerText', { count: quality.missingCount, fields: missingLabels(quality.missing) })}
+              </p>
+            </div>
+          )}
 
           {/* Azioni: sotto i pannelli prima dell'analisi, sotto la VerdictCard dopo l'analisi */}
           {draft && (

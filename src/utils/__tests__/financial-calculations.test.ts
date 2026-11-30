@@ -100,7 +100,7 @@ describe('analyzeValueInvesting — Value Score v2', () => {
     const score = analyzeValueInvesting(baseFinancials, calculateFinancialRatios(baseFinancials));
     const total = score.criteria.reduce((sum, c) => sum + c.weight, 0);
     expect(total).toBe(100);
-    expect(score.criteria).toHaveLength(12);
+    expect(score.criteria).toHaveLength(13); // 12 + ROIC
   });
 
   it('gli N/A sono esclusi dal totale dello score', () => {
@@ -315,9 +315,9 @@ describe('analyzeValueInvesting — criteri custom (PR7)', () => {
     dcf: 30, currency: 'USD', reportDate: '2025-12-31',
   };
 
-  it('usa DEFAULT_CRITERIA di default (12 criteri, pesi somma 100)', () => {
+  it('usa DEFAULT_CRITERIA di default (13 criteri, pesi somma 100)', () => {
     const score = analyzeValueInvesting(base, calculateFinancialRatios(base));
-    expect(score.criteria).toHaveLength(12);
+    expect(score.criteria).toHaveLength(13); // 12 + ROIC
     expect(score.criteria.reduce((s, c) => s + c.weight, 0)).toBe(100);
   });
 
@@ -346,5 +346,111 @@ describe('analyzeValueInvesting — criteri custom (PR7)', () => {
     const strict = analyzeValueInvesting(base, calculateFinancialRatios(base), history,
       DEFAULT_CRITERIA.map((c) => (c.id === 'roe10y' ? { ...c, threshold: 15 } : c)));
     expect(strict.criteria.find((c) => c.name === 'criteria.roe10y')?.status).toBe('fail'); // 12 < 15
+  });
+});
+
+describe('PR13 — calcoli provenance-aware (dato mancante → N/A, mai 0 fittizio)', () => {
+  it('senza provenance il comportamento resta quello storico (0 resta 0)', () => {
+    const data = { ...baseFinancials, netIncome: 0 };
+    const r = calculateFinancialRatios(data);
+    expect(r.roe).toBe(0); // 0 * 100 / equity = 0, come prima
+  });
+
+  it('con provenance missing il campo a 0 diventa null nei ratio', () => {
+    const data = { ...baseFinancials, netIncome: 0, revenue: 0 };
+    const prov = { netIncome: 'missing', revenue: 'missing' } as const;
+    const r = calculateFinancialRatios(data, prov);
+    expect(r.roe).toBeNull();
+    expect(r.roa).toBeNull();
+    expect(r.netProfitMargin).toBeNull();
+    expect(r.ps).toBeNull(); // marketCap / revenue mancante
+  });
+
+  it('zero sospetto: 0 da API su campo required → null (N/A), 0 manual → resta 0', () => {
+    const data = { ...baseFinancials, netIncome: 0 };
+    expect(calculateFinancialRatios(data, { netIncome: 'api' }).roe).toBeNull();
+    expect(calculateFinancialRatios(data, { netIncome: 'derived' }).roe).toBeNull();
+    expect(calculateFinancialRatios(data, { netIncome: 'manual' }).roe).toBe(0);
+  });
+
+  it('longTermDebt = 0 da API resta 0 (debito zero legittimo, non zero-sospetto)', () => {
+    const data = { ...baseFinancials, longTermDebt: 0 };
+    const r = calculateFinancialRatios(data, { longTermDebt: 'api' });
+    expect(r.debtToEquity).toBe(0);
+  });
+
+  it('criterio con dato missing è N/A ed escluso dallo score (non fa fallire)', () => {
+    // EPS mancante: senza PR13 eps=0 → criterio 'eps > 0' fail e abbassa lo score
+    const data = { ...baseFinancials, eps: 0 };
+    const prov = { eps: 'missing' } as const;
+
+    const scoreNoProv = analyzeValueInvesting(data, calculateFinancialRatios(data));
+    const scoreProv = analyzeValueInvesting(data, calculateFinancialRatios(data, prov), undefined, DEFAULT_CRITERIA, prov);
+
+    expect(scoreNoProv.criteria.find((c) => c.name === 'criteria.eps')?.status).toBe('fail');
+    expect(scoreProv.criteria.find((c) => c.name === 'criteria.eps')?.status).toBe('na');
+    // lo score con provenance è più alto: il criterio N/A è escluso, non conta come fail
+    expect(scoreProv.overallScore).toBeGreaterThan(scoreNoProv.overallScore);
+  });
+
+  it('campo missing derivato (BVPS) → Graham Number N/A invece di fail', () => {
+    const data = { ...baseFinancials, bookValuePerShare: 0 };
+    const prov = { bookValuePerShare: 'missing' } as const;
+    const score = analyzeValueInvesting(data, calculateFinancialRatios(data, prov), undefined, DEFAULT_CRITERIA, prov);
+    expect(score.criteria.find((c) => c.name === 'criteria.graham')?.status).toBe('na');
+    expect(score.criteria.find((c) => c.name === 'criteria.pb')?.status).toBe('na');
+  });
+});
+
+describe('impatto fallback limit=5 (piano free) sullo score finale', () => {
+  it('con 5 anni di storico il criterio roe10y è N/A ed escluso dal totale (peso 10 su 90)', () => {
+    const ratios = calculateFinancialRatios(baseFinancials);
+    const hist10: HistoricalMetrics[] = Array.from({ length: 10 }, (_, i) => ({
+      date: `${2016 + i}-12-31`, eps: 1, roe: 12, revenue: 1, netIncome: 1, dividendPerShare: 0, bookValuePerShare: 1,
+    }));
+    const hist5 = hist10.slice(0, 5); // come con limit=5 sul piano free
+
+    const s10 = analyzeValueInvesting(baseFinancials, ratios, hist10);
+    const s5 = analyzeValueInvesting(baseFinancials, ratios, hist5);
+
+    expect(s10.criteria.find((c) => c.name === 'criteria.roe10y')?.status).toBe('pass'); // 12% ogni anno
+    expect(s5.criteria.find((c) => c.name === 'criteria.roe10y')?.status).toBe('na'); // < 10 anni → N/A
+
+    // score 5y = achieved / totale-dei-non-NA (i pesi dei criteri N/A sono esclusi)
+    const passed5 = s5.criteria.filter((c) => c.status === 'pass').reduce((s, c) => s + c.weight, 0);
+    const total5 = s5.criteria.filter((c) => c.status !== 'na').reduce((s, c) => s + c.weight, 0);
+    expect(s5.overallScore).toBe(Math.round((passed5 / total5) * 100));
+
+    // se con 10 anni il criterio roe10y FALLISCE, il 5y (N/A) alza lo score
+    const hist10fail = hist10.map((h, i) => (i === 3 ? { ...h, roe: 5 } : h));
+    const s10fail = analyzeValueInvesting(baseFinancials, ratios, hist10fail);
+    expect(s10fail.criteria.find((c) => c.name === 'criteria.roe10y')?.status).toBe('fail');
+    expect(s5.overallScore).toBeGreaterThan(s10fail.overallScore);
+  });
+});
+
+describe('ROIC (nuovo parametro)', () => {
+  it('ratio roic null-safe dal campo dati', () => {
+    expect(calculateFinancialRatios({ ...baseFinancials, roic: 18 }).roic).toBe(18);
+    expect(calculateFinancialRatios(baseFinancials).roic).toBeNull(); // assente → N/A
+  });
+
+  it('criterio roic: pass ≥ 10%, fail sotto, N/A se mancante; i pesi restano somma 100', () => {
+    expect(DEFAULT_CRITERIA.reduce((s, c) => s + c.weight, 0)).toBe(100);
+    const s = analyzeValueInvesting({ ...baseFinancials, roic: 12 }, calculateFinancialRatios({ ...baseFinancials, roic: 12 }));
+    expect(s.criteria.find((c) => c.name === 'criteria.roic')?.status).toBe('pass');
+    const sLow = analyzeValueInvesting({ ...baseFinancials, roic: 5 }, calculateFinancialRatios({ ...baseFinancials, roic: 5 }));
+    expect(sLow.criteria.find((c) => c.name === 'criteria.roic')?.status).toBe('fail');
+    const sNa = analyzeValueInvesting(baseFinancials, calculateFinancialRatios(baseFinancials));
+    expect(sNa.criteria.find((c) => c.name === 'criteria.roic')?.status).toBe('na');
+  });
+
+  it('roic = 0 da API (provenance) → N/A, non fail', () => {
+    const data = { ...baseFinancials, roic: 0 };
+    const prov = { roic: 'api' } as const;
+    const r = calculateFinancialRatios(data, prov);
+    expect(r.roic).toBeNull();
+    const s = analyzeValueInvesting(data, r, undefined, DEFAULT_CRITERIA, prov);
+    expect(s.criteria.find((c) => c.name === 'criteria.roic')?.status).toBe('na');
   });
 });

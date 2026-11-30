@@ -22,6 +22,7 @@ export const toFullFinancials = (partial: Partial<CompanyFinancials>): CompanyFi
   sharesOutstanding: partial.sharesOutstanding ?? 0,
   marketCap: partial.marketCap,
   dcf: partial.dcf,
+  roic: partial.roic,
   currency: partial.currency,
   reportDate: partial.reportDate ?? '',
 });

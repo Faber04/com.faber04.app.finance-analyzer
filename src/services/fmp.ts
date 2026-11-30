@@ -8,18 +8,52 @@ import {
 } from './types';
 import { CompanyFinancialsResult, FieldProvenance, HistoricalMetrics, ProvenanceSource } from '@/types';
 
-// Fetchers Specifici — history con limit=10 su income-statement e key-metrics, balance-sheet resta limit=1
+// Limite storico richiesto per il trend 10y (PR2). Sul piano free FMP il parametro `limit`
+// è premium oltre 5 (errore "Premium Query Parameter ... limit must be between 0 and 5"):
+// in quel caso si ripiega su 5 anni invece di fallire (vedi fetchWithPlanFallback).
+export const HISTORY_LIMIT = 10;
+export const HISTORY_LIMIT_FALLBACK = 5;
+
+// Rileva un errore "parametro premium" indipendentemente dallo status (402 premium, ma anche
+// 403 con body che menziona limit/premium/subscription): il messaggio del server è preservato in api.ts
+const isPremiumLimitError = (err: unknown): boolean => {
+  if (!(err instanceof FmpApiError)) return false;
+  return err.code === 'premium' || /limit|premium|subscription/i.test(err.message);
+};
+
+// Prova con il limit richiesto; se il piano non lo consente (limit > 5 è premium sul free), ripiega su 5.
+const fetchWithPlanFallback = async <T>(
+  build: (limit: number) => Promise<T>,
+  limit: number
+): Promise<T> => {
+  try {
+    return await build(limit);
+  } catch (err) {
+    if (limit > HISTORY_LIMIT_FALLBACK && isPremiumLimitError(err)) {
+      return build(HISTORY_LIMIT_FALLBACK);
+    }
+    throw err;
+  }
+};
+
+// Fetchers Specifici — history con limit=10 su income-statement e key-metrics (fallback 5), balance-sheet resta limit=1
 export const fetchCompanyProfile = (symbol: string) =>
   fetchFromFmp<FMPProfile[]>(`/profile?symbol=${symbol.toUpperCase()}`);
 
-export const fetchIncomeStatement = (symbol: string, limit = 10) =>
-  fetchFromFmp<FMPIncomeStatement[]>(`/income-statement?symbol=${symbol.toUpperCase()}&limit=${limit}`);
+export const fetchIncomeStatement = (symbol: string, limit = HISTORY_LIMIT) =>
+  fetchWithPlanFallback(
+    (l) => fetchFromFmp<FMPIncomeStatement[]>(`/income-statement?symbol=${symbol.toUpperCase()}&limit=${l}`),
+    limit
+  );
 
 export const fetchBalanceSheet = (symbol: string, limit = 1) =>
   fetchFromFmp<FMPBalanceSheet[]>(`/balance-sheet-statement?symbol=${symbol.toUpperCase()}&limit=${limit}`);
 
-export const fetchKeyMetrics = (symbol: string, limit = 10) =>
-  fetchFromFmp<FMPKeyMetrics[]>(`/key-metrics?symbol=${symbol.toUpperCase()}&limit=${limit}`);
+export const fetchKeyMetrics = (symbol: string, limit = HISTORY_LIMIT) =>
+  fetchWithPlanFallback(
+    (l) => fetchFromFmp<FMPKeyMetrics[]>(`/key-metrics?symbol=${symbol.toUpperCase()}&limit=${l}`),
+    limit
+  );
 
 export const fetchQuote = (symbol: string) =>
   fetchFromFmp<FMPQuote[]>(`/quote?symbol=${symbol.toUpperCase()}`);
@@ -33,6 +67,8 @@ const isNum = (v: unknown): v is number => typeof v === 'number' && isFinite(v);
 // Le FMP API tornano importi assoluti (eccetto i dati per share): la UI usa "milioni"
 const toMillions = (val: number | null | undefined): number | undefined =>
   isNum(val) ? val / 1000000 : undefined;
+// I ratio di profittabilità di key-metrics possono arrivare come decimale (0-1) o già in %: normalizza in %
+const normalizePct = (v: number): number => (Math.abs(v) <= 1 ? v * 100 : v);
 
 /**
  * Funzione aggregatrice tollerante: scarica gli endpoint in parallelo con
@@ -125,6 +161,24 @@ export async function getCompanyFinancials(symbol: string): Promise<CompanyFinan
       : undefined;
   mark('longTermDebt', ltdRaw === undefined ? 'missing' : ltdRaw === b?.longTermDebt ? 'api' : 'derived');
 
+  // ROIC %: da key-metrics (api) oppure derivato NOPAT / capitale investito (derived)
+  // NOPAT = operatingIncome × (1 − tax rate); IC = totalDebt + equity − cash − shortTermInvestments
+  const kmRoic = isNum(m?.roic) ? normalizePct(m.roic) : undefined;
+  const taxRate = isNum(i?.incomeBeforeTax) && i.incomeBeforeTax > 0 && isNum(i?.incomeTaxExpense)
+    ? Math.min(Math.max(i.incomeTaxExpense / i.incomeBeforeTax, 0), 1)
+    : 0;
+  const nopat = isNum(i?.operatingIncome) ? i.operatingIncome * (1 - taxRate) : undefined;
+  const investedCapital = isNum(b?.totalDebt) && isNum(b?.totalStockholdersEquity)
+    ? b.totalDebt + b.totalStockholdersEquity
+      - (isNum(b?.cashAndCashEquivalents) ? b.cashAndCashEquivalents : 0)
+      - (isNum(b?.shortTermInvestments) ? b.shortTermInvestments : 0)
+    : undefined;
+  const derivedRoic = nopat !== undefined && investedCapital !== undefined && investedCapital > 0
+    ? (nopat / investedCapital) * 100
+    : undefined;
+  const roicRaw = kmRoic ?? derivedRoic;
+  mark('roic', kmRoic !== undefined ? 'api' : derivedRoic !== undefined ? 'derived' : 'missing');
+
   const balanceField = (key: 'totalAssets' | 'totalLiabilities' | 'shareholdersEquity' | 'currentAssets' | 'currentLiabilities' | 'inventory'): number | undefined => {
     const src =
       key === 'shareholdersEquity' ? b?.totalStockholdersEquity
@@ -169,6 +223,7 @@ export async function getCompanyFinancials(symbol: string): Promise<CompanyFinan
     sharesOutstanding: toMillions(sharesRaw) ?? 0,
     marketCap: toMillions(marketCapRaw),
     dcf: isNum(p.dcf) ? p.dcf : undefined,
+    roic: roicRaw,
     currency: p.currency || 'USD',
     reportDate: i?.date ?? '',
   };
@@ -181,7 +236,7 @@ export async function getCompanyFinancials(symbol: string): Promise<CompanyFinan
       return {
         date: ist.date,
         eps: isNum(ist.epsdiluted) ? ist.epsdiluted : isNum(ist.eps) ? ist.eps : null,
-        roe: km && isNum(km.roe) ? km.roe : null,
+        roe: km && isNum(km.roe) ? normalizePct(km.roe) : null, // normalizza decimale → %
         revenue: toMillions(ist.revenue) ?? null,
         netIncome: toMillions(ist.netIncome) ?? null,
         dividendPerShare: km && isNum(km.dividendPerShare) ? km.dividendPerShare : null,
