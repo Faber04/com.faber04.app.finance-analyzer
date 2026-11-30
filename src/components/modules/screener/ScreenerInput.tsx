@@ -6,14 +6,17 @@ import { Plus, X, Search, Loader2 } from 'lucide-react';
 interface ScreenerInputProps {
   onScreenerRun: (symbols: string[]) => void;
   isLoading: boolean;
+  // PR11: simboli pre-compilati (es. "Apri in compare" dallo storico); il parent usa `key` per remountare
+  initialSymbols?: string[];
 }
 
 export const ScreenerInput: React.FC<ScreenerInputProps> = ({
   onScreenerRun,
   isLoading,
+  initialSymbols,
 }) => {
   const { t } = useTranslation();
-  const [symbols, setSymbols] = useState<string[]>([]);
+  const [symbols, setSymbols] = useState<string[]>(() => (initialSymbols ?? []).slice(0, 6));
   const [currentInput, setCurrentInput] = useState('');
 
   const addSymbol = () => {

@@ -12,6 +12,8 @@ import {
   AnalysisSkeleton,
   FinancialsPanel,
   CriteriaPanel,
+  HistoryModal,
+  HistoryPanel,
 } from '@/components/modules/analyze';
 import { toFullFinancials } from '@/components/modules/analyze/toFullFinancials';
 import { getCompanyFinancials } from '@/services';
@@ -22,10 +24,11 @@ import {
   CompanyFinancials,
   FieldProvenance,
   HistoricalMetrics,
+  SearchHistoryEntry,
 } from '@/types';
-import { AlertTriangle, CheckCircle2, Search, Layers, Play, RotateCcw } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Search, Layers, Play, RotateCcw, History } from 'lucide-react';
 
-type AnalyzeTab = 'single' | 'compare';
+type AnalyzeTab = 'single' | 'compare' | 'history';
 
 // PR7: home Analyze = hero "Carica dati" -> unico pannello dati editabili + criteri editabili -> "Analizza" on-demand
 const emptyDraft = (): CompanyFinancials => ({
@@ -72,6 +75,9 @@ export const AnalyzePage: React.FC = () => {
   const [tab, setTab] = useState<AnalyzeTab>('single');
   const [isSearching, setIsSearching] = useState(false);
   const [showResults, setShowResults] = useState(false);
+  // PR11: modale "Inserisci da storico" e seed per "Apri in compare"
+  const [historyModalOpen, setHistoryModalOpen] = useState(false);
+  const [compareSeed, setCompareSeed] = useState<{ key: number; symbols: string[] }>({ key: 0, symbols: [] });
 
   // PR10: la bozza editabile vive nello store → i campi non si perdono uscendo da Analyze.
   // L'analisi parte solo su "Analizza".
@@ -159,6 +165,26 @@ export const AnalyzePage: React.FC = () => {
     setShowResults(false);
   };
 
+  // PR11: apre una voce dello storico in Single — tutti i dati finanziari (e l'analisi, se fatta) da storico
+  const handleOpenSingle = (entry: SearchHistoryEntry) => {
+    setHistoryModalOpen(false);
+    setTab('single');
+    touchSearchHistory(entry.symbol);
+    setAnalyzeDraft({ financials: entry.financials, history: entry.history, provenance: entry.provenance ?? null });
+    if (entry.analysis) {
+      setAnalysis(entry.financials, entry.history, entry.provenance);
+      setShowResults(true);
+    } else {
+      setShowResults(false);
+    }
+  };
+
+  // PR11: "Apri in compare" — passa alla tab Compare con il simbolo pre-inserito (remount via key)
+  const handleOpenCompare = (entry: SearchHistoryEntry) => {
+    setTab('compare');
+    setCompareSeed((s) => ({ key: s.key + 1, symbols: [entry.symbol] }));
+  };
+
   const handleScreenerRun = async (symbols: string[]) => {
     setIsScreenerLoading(true);
     setScreenerResults([]);
@@ -213,6 +239,7 @@ export const AnalyzePage: React.FC = () => {
   const tabs: { id: AnalyzeTab; label: string; icon: typeof Search }[] = [
     { id: 'single', label: t('analyze.tabSingle'), icon: Search },
     { id: 'compare', label: t('analyze.tabCompare'), icon: Layers },
+    { id: 'history', label: t('analyze.tabHistory'), icon: History },
   ];
 
   return (
@@ -256,9 +283,17 @@ export const AnalyzePage: React.FC = () => {
               title={t('analyze.emptyTitle')}
               text={t('analyze.emptyText')}
               action={
-                <Button onClick={handleManualEntry} type="button" variant="secondary">
-                  {t('analyze.manualEntry')}
-                </Button>
+                <div className="flex flex-wrap justify-center gap-3">
+                  <Button onClick={handleManualEntry} type="button" variant="secondary">
+                    {t('analyze.manualEntry')}
+                  </Button>
+                  {/* PR11: "Inserisci da storico" vicino a "Inserisci a mano" */}
+                  <Button onClick={() => setHistoryModalOpen(true)} type="button" variant="secondary">
+                    <span className="flex items-center gap-2">
+                      <History className="w-4 h-4" /> {t('analyze.fromHistory')}
+                    </span>
+                  </Button>
+                </div>
               }
             />
           )}
@@ -332,7 +367,12 @@ export const AnalyzePage: React.FC = () => {
 
       {tab === 'compare' && (
         <>
-          <ScreenerInput onScreenerRun={handleScreenerRun} isLoading={isScreenerLoading} />
+          <ScreenerInput
+            key={compareSeed.key}
+            initialSymbols={compareSeed.symbols}
+            onScreenerRun={handleScreenerRun}
+            isLoading={isScreenerLoading}
+          />
 
           {screenerErrors.length > 0 && (
             <ErrorState
@@ -356,6 +396,16 @@ export const AnalyzePage: React.FC = () => {
             </div>
           )}
         </>
+      )}
+
+      {/* PR11: terza tab "Storico" dopo "Compare (≤6)" */}
+      {tab === 'history' && (
+        <HistoryPanel onOpenSingle={handleOpenSingle} onOpenCompare={handleOpenCompare} />
+      )}
+
+      {/* PR11: modale "Inserisci da storico" */}
+      {historyModalOpen && (
+        <HistoryModal onClose={() => setHistoryModalOpen(false)} onSelect={handleOpenSingle} />
       )}
 
     </div>
