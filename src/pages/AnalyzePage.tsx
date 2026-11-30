@@ -290,8 +290,10 @@ export const AnalyzePage: React.FC = () => {
           return (
             <button
               key={tabItem.id}
+              id={`analyze-tab-${tabItem.id}`}
               role="tab"
               aria-selected={isActive}
+              aria-controls={`analyze-panel-${tabItem.id}`}
               onClick={() => setTab(tabItem.id)}
               type="button"
               className={`
@@ -309,7 +311,7 @@ export const AnalyzePage: React.FC = () => {
       </div>
 
       {tab === 'single' && (
-        <>
+        <div role="tabpanel" id="analyze-panel-single" aria-labelledby="analyze-tab-single">
           {showAnalysisSkeleton && <AnalysisSkeleton />}
 
           {!showAnalysisSkeleton && !draft && (
@@ -368,6 +370,7 @@ export const AnalyzePage: React.FC = () => {
             data-state={hasVisibleAnalysis && !showAnalysisSkeleton ? 'open' : 'closed'}
             style={{ transitionDelay: hasVisibleAnalysis ? '80ms' : '0ms' }}
             hidden={!hasVisibleAnalysis || showAnalysisSkeleton}
+            aria-live="polite"
           >
             {currentScore && (
               <VerdictCard
@@ -415,11 +418,11 @@ export const AnalyzePage: React.FC = () => {
               </Button>
             </div>
           )}
-        </>
+        </div>
       )}
 
       {tab === 'compare' && (
-        <>
+        <div role="tabpanel" id="analyze-panel-compare" aria-labelledby="analyze-tab-compare">
           <ScreenerInput
             key={compareSeed.key}
             initialSymbols={compareSeed.symbols}
@@ -452,12 +455,14 @@ export const AnalyzePage: React.FC = () => {
               </div>
             </div>
           )}
-        </>
+        </div>
       )}
 
       {/* PR11: terza tab "Storico" dopo "Compare (≤6)" */}
       {tab === 'history' && (
-        <HistoryPanel onOpenSingle={handleOpenSingle} onOpenCompare={handleOpenCompare} />
+        <div role="tabpanel" id="analyze-panel-history" aria-labelledby="analyze-tab-history">
+          <HistoryPanel onOpenSingle={handleOpenSingle} onOpenCompare={handleOpenCompare} />
+        </div>
       )}
 
       {/* PR11: modale "Inserisci da storico" */}

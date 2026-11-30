@@ -116,3 +116,15 @@ body {
     transform: none;
   }
 }
+
+/* PR15 a11y (WCAG 2.4.7): indicatore di focus visibile da tastiera su link e
+   elementi interattivi non-Button (Button ha già il suo focus-visible ring) */
+:where(a, [role='button'], [role='tab'], summary, [tabindex]:not([tabindex='-1'])):focus-visible {
+  outline: 2px solid #0369a1; /* primary-700 */
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.dark :where(a, [role='button'], [role='tab'], summary, [tabindex]:not([tabindex='-1'])):focus-visible {
+  outline-color: #38bdf8; /* primary-400 */
+}

@@ -89,10 +89,10 @@ export const ScreenerComparisonTable: React.FC<ScreenerComparisonTableProps> = (
         <table className="min-w-full text-sm">
           <thead>
             <tr className="border-b-2 border-gray-200 dark:border-gray-700 text-left text-gray-600 dark:text-gray-400">
-              <th className="py-3 px-2 font-semibold">{t('screener.colCompany')}</th>
-              <th className="py-3 px-2 font-semibold">{t('screener.colPrice')}</th>
+              <th scope="col" className="py-3 px-2 font-semibold">{t('screener.colCompany')}</th>
+              <th scope="col" className="py-3 px-2 font-semibold">{t('screener.colPrice')}</th>
               {columns.map((col) => (
-                <th key={col.key} className="py-3 px-2 font-semibold">
+                <th scope="col" key={col.key} className="py-3 px-2 font-semibold">
                   <button
                     onClick={() => handleSort(col.key)}
                     className="flex items-center gap-1 hover:text-primary-700 transition-colors"
@@ -103,7 +103,7 @@ export const ScreenerComparisonTable: React.FC<ScreenerComparisonTableProps> = (
                   </button>
                 </th>
               ))}
-              <th className="py-3 px-2 font-semibold">{t('screener.colRec')}</th>
+              <th scope="col" className="py-3 px-2 font-semibold">{t('screener.colRec')}</th>
             </tr>
           </thead>
           <tbody>
