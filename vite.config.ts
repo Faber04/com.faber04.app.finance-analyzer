@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
+import { VitePWA } from 'vite-plugin-pwa'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
@@ -8,7 +9,36 @@ const __dirname = path.dirname(__filename)
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    // PR16: PWA — webapp installabile + offline (service worker generateSW, autoUpdate)
+    VitePWA({
+      registerType: 'autoUpdate',
+      includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'],
+      manifest: {
+        name: "Finance Analyzer — The Value Investor's Cockpit",
+        short_name: 'FA Cockpit',
+        description: 'Analisi value investing (Graham/Buffett): screener multi-azienda, portfolio e journal. Dati FMP, storico locale.',
+        theme_color: '#0369a1',
+        background_color: '#0a0f1c',
+        display: 'standalone',
+        orientation: 'portrait',
+        start_url: '.',
+        scope: '.',
+        icons: [
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'favicon.svg', sizes: 'any', type: 'image/svg+xml' },
+        ],
+      },
+      workbox: {
+        // HashRouter: basta servire index.html per la navigazione
+        navigateFallback: '/app/finance-analyzer/index.html',
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
+      },
+    }),
+  ],
   base: '/app/finance-analyzer/',
   resolve: {
     alias: {
