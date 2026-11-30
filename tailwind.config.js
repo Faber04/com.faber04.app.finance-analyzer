@@ -44,15 +44,20 @@ export default {
         },
         success: {
           50: '#f0fdf4',
+          300: '#86efac', // PR14: badge score dark (text-success-300)
           400: '#4ade80', // PR12: serve per dark:fill-success-400 / dark:text-success-400 (anello score)
           500: '#22c55e',
           700: '#15803d',
+          800: '#166534', // PR14: badge score light + button success hover (contrasto AA)
         },
         danger: {
           50: '#fef2f2',
+          300: '#fca5a5', // PR14: badge score dark (text-danger-300)
           400: '#f87171', // PR12: idem per danger-400 in dark
           500: '#ef4444',
+          600: '#dc2626', // PR14: button danger (white 4.83:1, AA)
           700: '#b91c1c',
+          800: '#991b1b', // PR14: badge score light
         },
       },
     },

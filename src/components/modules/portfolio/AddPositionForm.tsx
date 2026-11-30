@@ -224,7 +224,7 @@ export const AddPositionForm: React.FC<AddPositionFormProps> = ({
             onChange={handleChange("notes")}
             placeholder={t("portfolio.notesPlaceholder")}
             rows={3}
-            className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent resize-none"
+            className="w-full px-4 py-2 border border-gray-500 dark:border-gray-500 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent resize-none"
           />
         </div>
 

@@ -34,7 +34,7 @@ export const JournalFilters: React.FC<JournalFiltersProps> = ({
             <input
               type="text"
               placeholder={t('journal.searchPlaceholder')}
-              className="w-full pl-9 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+              className="w-full pl-9 pr-3 py-2 border border-gray-500 dark:border-gray-500 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
               value={searchTerm}
               onChange={(e) => onSearchChange(e.target.value)}
             />

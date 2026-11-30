@@ -10,6 +10,7 @@ import { toFullFinancials } from './toFullFinancials';
 import { calculateFinancialRatios, analyzeValueInvesting, DEFAULT_CRITERIA } from '@/utils/financial-calculations';
 import { HistoryRow } from './HistoryRow';
 import { ConfirmDeleteModal } from './ConfirmDeleteModal';
+import { useModalFocus } from '@/hooks/useModalFocus';
 
 interface HistoryModalProps {
   onClose: () => void;
@@ -34,6 +35,8 @@ export const HistoryModal: React.FC<HistoryModalProps> = ({ onClose, onSelect, m
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   // PR11 variante: la cancellazione passa per modale custom di conferma (niente window.confirm)
   const [pendingDelete, setPendingDelete] = useState<SearchHistoryEntry | null>(null);
+  // PR14 a11y: focus dentro la modale, Escape chiude, trap Tab, restore focus
+  const dialogRef = useModalFocus<HTMLDivElement>(true, onClose);
 
   const sorted = [...searchHistory].sort((a, b) => b.lastViewedAt.localeCompare(a.lastViewedAt));
 
@@ -82,6 +85,8 @@ export const HistoryModal: React.FC<HistoryModalProps> = ({ onClose, onSelect, m
   // si comporta da absolute e resta "dentro il componente" — montarla sempre via portal su document.body
   return createPortal(
     <div
+      ref={dialogRef}
+      tabIndex={-1}
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50 overflow-y-auto"
       role="dialog"
       aria-modal="true"

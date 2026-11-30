@@ -280,6 +280,7 @@ export const en: Dictionary = {
   'journal.lessonsLabel': 'Lessons Learned',
   'journal.lessonsPlaceholder': 'What did you learn from this trade / analysis? What would you do differently?',
   'journal.cancel': 'Cancel',
+  'journal.editModal': 'Edit journal entry',
   'journal.saveEdit': 'Save Changes',
   'journal.saveNew': 'Save Entry',
   'journal.errSymbol': 'Symbol required',
@@ -306,6 +307,7 @@ export const en: Dictionary = {
   // Common states (PR5)
   'common.retry': 'Retry',
   'common.loading': 'Loading...',
+  'common.close': 'Close',
   'errors.title': 'Something went wrong',
   'errors.invalidKey': 'Invalid or missing FMP API key.',
   'errors.premium': 'This request needs a higher FMP plan (premium parameter, e.g. limit > 5). Showing the data available on your plan.',

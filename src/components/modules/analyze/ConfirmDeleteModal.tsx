@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Trash2, X } from 'lucide-react';
 import { Button } from '@/components/common';
 import { useTranslation } from '@/i18n';
+import { useModalFocus } from '@/hooks/useModalFocus';
 import { SearchHistoryEntry } from '@/types';
 
 interface ConfirmDeleteModalProps {
@@ -16,9 +17,13 @@ interface ConfirmDeleteModalProps {
 // (un transform/filter su un antenato romperebbe il fixed) e z-[60] la mette sopra la modale storico (z-50).
 export const ConfirmDeleteModal: React.FC<ConfirmDeleteModalProps> = ({ entry, onCancel, onConfirm }) => {
   const { t } = useTranslation();
+  // PR14 a11y: focus dentro la modale, Escape annulla, trap Tab, restore focus
+  const dialogRef = useModalFocus<HTMLDivElement>(true, onCancel);
 
   return createPortal(
     <div
+      ref={dialogRef}
+      tabIndex={-1}
       className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black bg-opacity-50"
       role="alertdialog"
       aria-modal="true"

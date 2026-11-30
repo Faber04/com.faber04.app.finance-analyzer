@@ -166,7 +166,7 @@ export const FinancialsPanel: React.FC<FinancialsPanelProps> = ({ value, onChang
                             className={`w-40 px-2 py-1 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 ${
                               isMissing
                                 ? 'border-brand-amber bg-brand-amber/5 dark:border-brand-amber/70'
-                                : 'border-gray-300 dark:border-gray-600'
+                                : 'border-gray-500 dark:border-gray-500'
                             }`}
                           />
                         </td>

@@ -171,19 +171,22 @@ export const JournalEntryForm: React.FC<JournalEntryFormProps> = ({
 
         {/* Thesis */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+          <label htmlFor="journal-thesis" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
             {t('journal.thesisLabel')}
             <span className="text-gray-400 dark:text-gray-500 font-normal ml-2">{t('journal.thesisHint')}</span>
           </label>
           <textarea
+            id="journal-thesis"
+            aria-invalid={errors.thesis ? true : undefined}
+            aria-describedby={errors.thesis ? 'journal-thesis-error' : undefined}
             className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 min-h-[120px] bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 ${
-              errors.thesis ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'
+              errors.thesis ? 'border-red-500' : 'border-gray-500 dark:border-gray-500'
             }`}
             placeholder={t('journal.thesisPlaceholder')}
             value={formData.thesis}
             onChange={(e) => handleChange('thesis', e.target.value)}
           />
-          {errors.thesis && <p className="mt-1 text-sm text-red-600 dark:text-danger-400">{errors.thesis}</p>}
+          {errors.thesis && <p id="journal-thesis-error" className="mt-1 text-sm text-red-600 dark:text-danger-400" role="alert">{errors.thesis}</p>}
         </div>
 
         {/* Tags */}
@@ -211,11 +214,12 @@ export const JournalEntryForm: React.FC<JournalEntryFormProps> = ({
                   </Select>
              </div>
              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <label htmlFor="journal-lessons" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                   {t('journal.lessonsLabel')}
                 </label>
                 <textarea
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 min-h-[80px]"
+                  id="journal-lessons"
+                  className="w-full px-3 py-2 border border-gray-500 dark:border-gray-500 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 min-h-[80px]"
                   placeholder={t('journal.lessonsPlaceholder')}
                   value={formData.lessonsLearned}
                   onChange={(e) => handleChange('lessonsLearned', e.target.value)}

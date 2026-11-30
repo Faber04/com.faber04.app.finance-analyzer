@@ -69,7 +69,7 @@ export const TickerSearch: React.FC<TickerSearchProps> = ({ onDataLoaded, onSear
           onKeyDown={handleKeyDown}
           placeholder={t('analyze.heroPlaceholder')}
           aria-label={t('analyze.heroAria')}
-          className="flex-1 rounded-lg border-0 px-4 py-3 text-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-white/60"
+          className="flex-1 rounded-lg border-0 px-4 py-3 text-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-white/60"
         />
         <Button
           onClick={handleSearch}

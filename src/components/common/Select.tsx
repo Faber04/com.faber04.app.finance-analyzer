@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
   label?: string;
@@ -14,23 +14,34 @@ export const Select: React.FC<SelectProps> = ({
   error,
   helperText,
   className = '',
+  id,
   children,
   ...props
 }) => {
+  // PR14 a11y: label associata (htmlFor/id), errore anunciado via aria-describedby + aria-invalid
+  const autoId = useId();
+  const selectId = id ?? autoId;
+  const errorId = `${selectId}-error`;
+  const helperId = `${selectId}-helper`;
+  const describedBy = error ? errorId : helperText ? helperId : undefined;
+
   return (
     <div className="w-full">
       {label && (
-        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+        <label htmlFor={selectId} className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
           {label}
         </label>
       )}
       <div className="relative">
         <select
+          id={selectId}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
           className={`
             w-full appearance-none px-4 py-2 pr-10 border rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100
             focus:ring-2 focus:ring-primary-500 focus:border-transparent cursor-pointer
             disabled:bg-gray-100 dark:disabled:bg-gray-700 disabled:cursor-not-allowed
-            ${error ? 'border-danger-500' : 'border-gray-300 dark:border-gray-600'}
+            ${error ? 'border-danger-600 dark:border-danger-400' : 'border-gray-500 dark:border-gray-500'}
             ${className}
           `}
           {...props}
@@ -52,8 +63,8 @@ export const Select: React.FC<SelectProps> = ({
           />
         </svg>
       </div>
-      {error && <p className="mt-1 text-sm text-danger-600 dark:text-danger-400">{error}</p>}
-      {helperText && !error && <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{helperText}</p>}
+      {error && <p id={errorId} className="mt-1 text-sm text-danger-600 dark:text-danger-400" role="alert">{error}</p>}
+      {helperText && !error && <p id={helperId} className="mt-1 text-sm text-gray-500 dark:text-gray-400">{helperText}</p>}
     </div>
   );
 };

@@ -4,6 +4,7 @@ import { Check, X } from "lucide-react";
 import { Button, Input, Select } from "@/components/common";
 import { useAppStore } from "@/store";
 import { useTranslation } from "@/i18n";
+import { useModalFocus } from "@/hooks/useModalFocus";
 import { PortfolioPosition } from "@/types";
 
 const SECTOR_KEYS = [
@@ -31,6 +32,8 @@ export const EditPositionModal: React.FC<EditPositionModalProps> = ({
 }) => {
   const { updatePosition } = useAppStore();
   const { t } = useTranslation();
+  // PR14 a11y: focus dentro la modale, Escape chiude, trap Tab, restore focus
+  const dialogRef = useModalFocus<HTMLDivElement>(Boolean(position), onClose);
 
   const [form, setForm] = useState({
     shares: "",
@@ -96,7 +99,14 @@ export const EditPositionModal: React.FC<EditPositionModalProps> = ({
   // si comporta da absolute. Sempre montare via portal su document.body.
   return createPortal(
     // Overlay backdrop
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50">
+    <div
+      ref={dialogRef}
+      tabIndex={-1}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50"
+      role="dialog"
+      aria-modal="true"
+      aria-label={t("portfolio.editModalTitle")}
+    >
       <div className="bg-white dark:bg-gray-900 rounded-xl shadow-2xl w-full max-w-lg">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-gray-100 dark:border-gray-800">
@@ -110,6 +120,7 @@ export const EditPositionModal: React.FC<EditPositionModalProps> = ({
           </div>
           <button
             onClick={onClose}
+            aria-label={t("common.close")}
             className="p-2 text-gray-400 dark:text-gray-500 dark:text-gray-500 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
           >
             <X size={20} />
@@ -170,7 +181,7 @@ export const EditPositionModal: React.FC<EditPositionModalProps> = ({
               value={form.notes}
               onChange={handleChange("notes")}
               rows={3}
-              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent resize-none"
+              className="w-full px-4 py-2 border border-gray-500 dark:border-gray-500 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent resize-none"
             />
           </div>
         </div>

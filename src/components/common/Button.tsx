@@ -23,11 +23,12 @@ export const Button: React.FC<ButtonProps> = ({
   const autoAriaLabel =
     iconOnlyOnMobile && typeof children === 'string' ? children : undefined;
 
+  // PR14 a11y (WCAG 1.4.3): varianti con contrasto AA per testo normale (>= 4.5:1 con white)
   const variantClasses = {
-    primary: 'bg-primary-600 hover:bg-primary-700 text-white dark:bg-brand-teal dark:hover:bg-primary-500 dark:text-brand-navy',
+    primary: 'bg-primary-700 hover:bg-primary-800 text-white dark:bg-brand-teal dark:hover:bg-primary-500 dark:text-brand-navy',
     secondary: 'bg-gray-200 hover:bg-gray-300 text-gray-900 dark:bg-gray-700 dark:hover:bg-gray-600 dark:text-gray-100',
-    danger: 'bg-danger-500 hover:bg-danger-600 text-white',
-    success: 'bg-success-500 hover:bg-success-600 text-white',
+    danger: 'bg-danger-600 hover:bg-danger-700 text-white',
+    success: 'bg-success-700 hover:bg-success-800 text-white',
   };
   
   const sizeClasses = {
