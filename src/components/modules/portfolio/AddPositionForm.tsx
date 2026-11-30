@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { PlusCircle } from "lucide-react";
-import { Card, Button, Input } from "@/components/common";
+import { Check, PlusCircle, X } from "lucide-react";
+import { Card, Button, Input, Select } from "@/components/common";
 import { useAppStore } from "@/store";
 import { useTranslation } from "@/i18n";
 import { PortfolioPosition } from "@/types";
@@ -121,9 +121,9 @@ export const AddPositionForm: React.FC<AddPositionFormProps> = ({
     return (
       <Button
         onClick={() => setIsOpen(true)}
-        className="flex items-center gap-2"
+        icon={<PlusCircle size={18} />}
+        iconOnlyOnMobile
       >
-        <PlusCircle size={18} />
         {t("portfolio.addButton")}
       </Button>
     );
@@ -193,23 +193,18 @@ export const AddPositionForm: React.FC<AddPositionFormProps> = ({
 
         {/* Riga 3: Settore e Data */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="w-full">
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              {t("portfolio.sectorLabel")}
-            </label>
-            <select
-              value={form.sector}
-              onChange={handleChange("sector")}
-              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-white dark:bg-gray-900"
-            >
-              <option value="">{t("portfolio.sectorSelect")}</option>
-              {SECTOR_KEYS.map((key) => (
-                <option key={key} value={key}>
-                  {t(`sector.${key}`)}
-                </option>
-              ))}
-            </select>
-          </div>
+          <Select
+            label={t("portfolio.sectorLabel")}
+            value={form.sector}
+            onChange={handleChange("sector")}
+          >
+            <option value="">{t("portfolio.sectorSelect")}</option>
+            {SECTOR_KEYS.map((key) => (
+              <option key={key} value={key}>
+                {t(`sector.${key}`)}
+              </option>
+            ))}
+          </Select>
           <Input
             label={t("portfolio.dateLabel")}
             type="date"
@@ -235,11 +230,21 @@ export const AddPositionForm: React.FC<AddPositionFormProps> = ({
 
         {/* Actions */}
         <div className="flex justify-end gap-3 pt-2 border-t border-gray-100 dark:border-gray-800">
-          <Button type="button" variant="secondary" onClick={handleCancel}>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={handleCancel}
+            icon={<X className="w-4 h-4" />}
+            iconOnlyOnMobile
+          >
             {t("portfolio.cancel")}
           </Button>
-          <Button type="submit" className="flex items-center gap-2">
-            <PlusCircle size={16} />
+          <Button
+            type="submit"
+            icon={<Check className="w-4 h-4" />}
+            iconOnlyOnMobile
+            aria-label={t("portfolio.submit")}
+          >
             {t("portfolio.submit")}
           </Button>
         </div>

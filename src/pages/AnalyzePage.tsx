@@ -18,7 +18,7 @@ import {
 import { toFullFinancials } from '@/components/modules/analyze/toFullFinancials';
 import { getCompanyFinancials } from '@/services';
 import { calculateFinancialRatios, analyzeValueInvesting, DEFAULT_CRITERIA } from '@/utils/financial-calculations';
-import { assessDataQuality, ANALYSIS_FIELD_LABEL_KEY } from '@/utils/data-quality';
+import { assessDataQuality, ANALYSIS_FIELD_LABEL_KEY, isHistoryEntrySufficient } from '@/utils/data-quality';
 import { useTranslation } from '@/i18n';
 import {
   CompanyFinancials,
@@ -26,7 +26,7 @@ import {
   HistoricalMetrics,
   SearchHistoryEntry,
 } from '@/types';
-import { AlertTriangle, CheckCircle2, Search, Layers, Play, RotateCcw, History } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Search, Layers, Play, RotateCcw, History, Pencil } from 'lucide-react';
 
 type AnalyzeTab = 'single' | 'compare' | 'history';
 
@@ -191,8 +191,26 @@ export const AnalyzePage: React.FC = () => {
     setScreenerErrors([]);
     setLastScreenerSymbols(symbols);
 
+    // PR12 variante: cache-first — simbolo in storico con dati sufficienti → NO chiamata FMP.
+    // Il fetch parte solo se la voce manca o i dati non bastano per l'analisi;
+    // l'unico refresh esplicito resta il pulsante "Aggiorna" nella modale storico.
+    const findCached = (symbol: string) =>
+      useAppStore.getState().searchHistory.find((e) => e.symbol === symbol.toUpperCase());
+
     const settled = await Promise.allSettled(
-      symbols.map((symbol) => getCompanyFinancials(symbol))
+      symbols.map((symbol) => {
+        const cached = findCached(symbol);
+        if (cached && isHistoryEntrySufficient(cached)) {
+          return Promise.resolve({
+            fromCache: true as const,
+            financials: cached.financials,
+            history: cached.history,
+            provenance: cached.provenance,
+            cachedAnalysis: cached.analysis ?? null,
+          });
+        }
+        return getCompanyFinancials(symbol).then((r) => ({ fromCache: false as const, ...r }));
+      })
     );
 
     const nextResults: ScreenerResult[] = [];
@@ -200,26 +218,42 @@ export const AnalyzePage: React.FC = () => {
 
     settled.forEach((outcome, index) => {
       if (outcome.status === 'fulfilled') {
-        const financials = toFullFinancials(outcome.value.financials);
+        const src = outcome.value;
+        const financials = src.fromCache ? src.financials : toFullFinancials(src.financials);
         // PR13: provenance-aware — i campi mancanti vanno in N/A, non in 0 fittizi
-        const ratios = calculateFinancialRatios(financials, outcome.value.provenance);
-        const score = analyzeValueInvesting(financials, ratios, outcome.value.history, DEFAULT_CRITERIA, outcome.value.provenance);
+        const ratios =
+          src.fromCache && src.cachedAnalysis
+            ? src.cachedAnalysis.ratios
+            : calculateFinancialRatios(financials, src.provenance);
+        const score =
+          src.fromCache && src.cachedAnalysis
+            ? src.cachedAnalysis.score
+            : analyzeValueInvesting(financials, ratios, src.history, DEFAULT_CRITERIA, src.provenance);
         nextResults.push({ financials, ratios, score });
         // PR10: ogni simbolo del compare finisce in storico con la sua analysis
         const now = new Date().toISOString();
-        const prev = useAppStore.getState().searchHistory.find((e) => e.symbol === financials.symbol);
-        upsertSearchHistory({
-          symbol: financials.symbol,
-          companyName: financials.companyName,
-          sector: financials.sector,
-          searchedAt: prev?.searchedAt ?? now,
-          lastViewedAt: now,
-          fetchedAt: now,
-          financials,
-          history: outcome.value.history,
-          provenance: outcome.value.provenance,
-          analysis: { ratios, score, analyzedAt: now },
-        });
+        const prev = findCached(financials.symbol);
+        if (src.fromCache && prev) {
+          // cache hit: preserva fetchedAt, aggiorna solo lastViewedAt e (se assente) l'analysis
+          upsertSearchHistory({
+            ...prev,
+            lastViewedAt: now,
+            analysis: prev.analysis ?? { ratios, score, analyzedAt: now },
+          });
+        } else {
+          upsertSearchHistory({
+            symbol: financials.symbol,
+            companyName: financials.companyName,
+            sector: financials.sector,
+            searchedAt: prev?.searchedAt ?? now,
+            lastViewedAt: now,
+            fetchedAt: now,
+            financials,
+            history: src.history,
+            provenance: src.provenance,
+            analysis: { ratios, score, analyzedAt: now },
+          });
+        }
       } else {
         const reason = outcome.reason instanceof Error ? outcome.reason.message : String(outcome.reason);
         nextErrors.push(`${symbols[index]}: ${reason}`);
@@ -248,7 +282,8 @@ export const AnalyzePage: React.FC = () => {
       <TickerSearch onDataLoaded={handleDataLoaded} onSearchingChange={setIsSearching} />
 
       {/* Tab Single | Compare */}
-      <div className="flex gap-2 border-b border-gray-200 dark:border-gray-700 dark:border-gray-700" role="tablist" aria-label={t('analyze.tabsLabel')}>
+      {/* PR12 mobile: tab scrollabili orizzontalmente se strette */}
+      <div className="flex gap-2 border-b border-gray-200 dark:border-gray-700 overflow-x-auto" role="tablist" aria-label={t('analyze.tabsLabel')}>
         {tabs.map((tabItem) => {
           const Icon = tabItem.icon;
           const isActive = tab === tabItem.id;
@@ -260,7 +295,7 @@ export const AnalyzePage: React.FC = () => {
               onClick={() => setTab(tabItem.id)}
               type="button"
               className={`
-                flex items-center gap-2 px-4 py-2 -mb-px border-b-2 text-sm font-semibold transition-colors
+                flex items-center gap-2 px-4 py-2 -mb-px border-b-2 text-sm font-semibold transition-colors whitespace-nowrap shrink-0
                 ${isActive
                   ? 'border-primary-600 text-primary-700 dark:text-primary-300'
                   : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-800 hover:border-gray-300 dark:hover:border-gray-600'}
@@ -284,14 +319,24 @@ export const AnalyzePage: React.FC = () => {
               text={t('analyze.emptyText')}
               action={
                 <div className="flex flex-wrap justify-center gap-3">
-                  <Button onClick={handleManualEntry} type="button" variant="secondary">
+                  <Button
+                    onClick={handleManualEntry}
+                    type="button"
+                    variant="secondary"
+                    icon={<Pencil className="w-4 h-4" />}
+                    iconOnlyOnMobile
+                  >
                     {t('analyze.manualEntry')}
                   </Button>
                   {/* PR11: "Inserisci da storico" vicino a "Inserisci a mano" */}
-                  <Button onClick={() => setHistoryModalOpen(true)} type="button" variant="secondary">
-                    <span className="flex items-center gap-2">
-                      <History className="w-4 h-4" /> {t('analyze.fromHistory')}
-                    </span>
+                  <Button
+                    onClick={() => setHistoryModalOpen(true)}
+                    type="button"
+                    variant="secondary"
+                    icon={<History className="w-4 h-4" />}
+                    iconOnlyOnMobile
+                  >
+                    {t('analyze.fromHistory')}
                   </Button>
                 </div>
               }
@@ -350,15 +395,23 @@ export const AnalyzePage: React.FC = () => {
           {/* Azioni: sotto i pannelli prima dell'analisi, sotto la VerdictCard dopo l'analisi */}
           {draft && (
             <div className="flex justify-end gap-3">
-              <Button variant="secondary" onClick={handleNewSearch} type="button">
-                <span className="flex items-center gap-2">
-                  <RotateCcw className="w-4 h-4" /> {t('form.newSearch')}
-                </span>
+              <Button
+                variant="secondary"
+                onClick={handleNewSearch}
+                type="button"
+                icon={<RotateCcw className="w-4 h-4" />}
+                iconOnlyOnMobile
+              >
+                {t('form.newSearch')}
               </Button>
-              <Button onClick={handleAnalyze} type="button" size="lg">
-                <span className="flex items-center gap-2">
-                  <Play className="w-4 h-4" /> {t('form.analyze')}
-                </span>
+              <Button
+                onClick={handleAnalyze}
+                type="button"
+                size="lg"
+                icon={<Play className="w-4 h-4" />}
+                iconOnlyOnMobile
+              >
+                {t('form.analyze')}
               </Button>
             </div>
           )}
@@ -387,10 +440,14 @@ export const AnalyzePage: React.FC = () => {
             <div className="ui-anim-fade-slide" data-state="open">
               <ScreenerComparisonTable results={screenerResults} />
               <div className="mt-4 flex justify-end">
-                <Button variant="secondary" onClick={handleScreenerReset} type="button">
-                  <span className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4" /> {t('analyze.compareNew')}
-                  </span>
+                <Button
+                  variant="secondary"
+                  onClick={handleScreenerReset}
+                  type="button"
+                  icon={<CheckCircle2 className="w-4 h-4" />}
+                  iconOnlyOnMobile
+                >
+                  {t('analyze.compareNew')}
                 </Button>
               </div>
             </div>

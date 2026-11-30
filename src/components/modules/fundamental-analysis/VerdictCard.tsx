@@ -28,6 +28,16 @@ export const VerdictCard: React.FC<VerdictCardProps> = ({ score, history, report
   };
   const scoreColor = getScoreColor(score.overallScore);
 
+  // PR12: fill del numero come CLASSI LETTERALI — quelle calcolate a runtime (replace text-→fill-)
+  // non vengono scansionate da Tailwind e non esistono nel CSS → il testo restava nero anche in dark
+  const getScoreFill = (s: number): string => {
+    if (s >= 80) return 'fill-success-700 dark:fill-success-400';
+    if (s >= 60) return 'fill-brand-teal';
+    if (s >= 40) return 'fill-yellow-600 dark:fill-brand-amber';
+    return 'fill-danger-700 dark:fill-danger-400';
+  };
+  const scoreFill = getScoreFill(score.overallScore);
+
   const getRecommendationBadge = (rec: ValueInvestingScore['recommendation']) => {
     const badges = {
       'strong-buy': 'bg-success-100 dark:bg-success-500/20 text-success-800 dark:text-success-300 border-success-300 dark:border-success-700',
@@ -116,7 +126,7 @@ export const VerdictCard: React.FC<VerdictCardProps> = ({ score, history, report
                 transform="rotate(-90 55 55)"
                 className={scoreColor.split(' ')[1]}
               />
-              <text x={55} y={63} textAnchor="middle" fontSize={26} fontWeight={700} className={scoreColor.split(' ')[0].replace('text-', 'fill-')}>
+              <text x={55} y={63} textAnchor="middle" fontSize={26} fontWeight={700} className={scoreFill}>
                 {score.overallScore}
               </text>
             </svg>

@@ -54,8 +54,7 @@ export const JournalList: React.FC<JournalListProps> = ({ onAddEntry }) => {
         text={t('journal.emptyText')}
         action={
           onAddEntry && (
-            <Button onClick={onAddEntry} type="button" className="flex items-center gap-2">
-              <Plus className="w-4 h-4" />
+            <Button onClick={onAddEntry} type="button" icon={<Plus className="w-4 h-4" />} iconOnlyOnMobile>
               {t('journal.emptyCta')}
             </Button>
           )

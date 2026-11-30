@@ -33,18 +33,29 @@ export const HistoryPanel: React.FC<HistoryPanelProps> = ({ onOpenSingle, onOpen
           <HistoryRow
             key={entry.symbol}
             entry={entry}
-            onSelect={onOpenSingle}
+            // PR12 variante: la riga non apre nulla — restano i pulsanti dedicati "Apri in single"/"Apri in compare"
+            selectable={false}
             actions={
               <>
-                <Button size="sm" variant="secondary" onClick={() => onOpenSingle(entry)} type="button">
-                  <span className="flex items-center gap-1">
-                    <Search className="w-3.5 h-3.5" /> {t('history.openSingle')}
-                  </span>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => onOpenSingle(entry)}
+                  type="button"
+                  icon={<Search className="w-3.5 h-3.5" />}
+                  iconOnlyOnMobile
+                >
+                  {t('history.openSingle')}
                 </Button>
-                <Button size="sm" variant="secondary" onClick={() => onOpenCompare(entry)} type="button">
-                  <span className="flex items-center gap-1">
-                    <Layers className="w-3.5 h-3.5" /> {t('history.openCompare')}
-                  </span>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => onOpenCompare(entry)}
+                  type="button"
+                  icon={<Layers className="w-3.5 h-3.5" />}
+                  iconOnlyOnMobile
+                >
+                  {t('history.openCompare')}
                 </Button>
                 {/* come nella modale: cancella la voce dallo storico (con modale di conferma) */}
                 <button

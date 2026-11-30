@@ -1,4 +1,4 @@
-import { CompanyFinancials, FieldProvenance } from '@/types';
+import { CompanyFinancials, FieldProvenance, SearchHistoryEntry } from '@/types';
 
 /**
  * Data quality (PR13): verifica dei dati in arrivo.
@@ -161,4 +161,16 @@ export function assessDataQuality(
   }
 
   return { missing, zeroSuspect, missingCount: missing.length, optionalMissing };
+}
+
+/**
+ * Sufficienza di una voce di storico per il riuso SENZA nuove chiamate API (PR12 variante screener):
+ * i campi required dell'analisi non devono essere né hard-missing né zero-sospetti.
+ * I campi optional mancanti non bloccano (i ratio/criteri relativi vanno in N/A).
+ */
+export function isHistoryEntrySufficient(
+  entry: Pick<SearchHistoryEntry, 'financials' | 'provenance'>
+): boolean {
+  const report = assessDataQuality(entry.financials, entry.provenance ?? undefined);
+  return report.missingCount === 0 && report.zeroSuspect.length === 0;
 }

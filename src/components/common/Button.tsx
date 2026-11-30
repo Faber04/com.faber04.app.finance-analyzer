@@ -4,16 +4,24 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'danger' | 'success';
   size?: 'sm' | 'md' | 'lg';
   children: React.ReactNode;
+  // PR12 mobile: icona sempre visibile; con iconOnlyOnMobile la label (children) è nascosta sotto `sm`
+  // → solo icona su mobile. Se children è una stringa diventa anche aria-label (accessibilità).
+  icon?: React.ReactNode;
+  iconOnlyOnMobile?: boolean;
 }
 
-export const Button: React.FC<ButtonProps> = ({ 
-  variant = 'primary', 
+export const Button: React.FC<ButtonProps> = ({
+  variant = 'primary',
   size = 'md',
-  children, 
+  children,
+  icon,
+  iconOnlyOnMobile = false,
   className = '',
-  ...props 
+  ...props
 }) => {
-  const baseClasses = 'font-semibold rounded-lg transition-colors duration-fast disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900';
+  const baseClasses = 'inline-flex items-center justify-center gap-2 font-semibold rounded-lg transition-colors duration-fast disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900';
+  const autoAriaLabel =
+    iconOnlyOnMobile && typeof children === 'string' ? children : undefined;
 
   const variantClasses = {
     primary: 'bg-primary-600 hover:bg-primary-700 text-white dark:bg-brand-teal dark:hover:bg-primary-500 dark:text-brand-navy',
@@ -31,9 +39,15 @@ export const Button: React.FC<ButtonProps> = ({
   return (
     <button
       className={`${baseClasses} ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
+      aria-label={props['aria-label'] ?? autoAriaLabel}
       {...props}
     >
-      {children}
+      {icon}
+      {iconOnlyOnMobile ? (
+        <span className="hidden sm:inline">{children}</span>
+      ) : (
+        children
+      )}
     </button>
   );
 };

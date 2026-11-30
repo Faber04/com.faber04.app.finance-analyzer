@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Card, Button } from '@/components/common';
 import { useTranslation } from '@/i18n';
-import { Plus, X, Search, Loader2 } from 'lucide-react';
+import { Plus, X, Search, Loader2, History } from 'lucide-react';
+import { HistoryModal } from '@/components/modules/analyze';
 
 interface ScreenerInputProps {
   onScreenerRun: (symbols: string[]) => void;
@@ -18,6 +19,8 @@ export const ScreenerInput: React.FC<ScreenerInputProps> = ({
   const { t } = useTranslation();
   const [symbols, setSymbols] = useState<string[]>(() => (initialSymbols ?? []).slice(0, 6));
   const [currentInput, setCurrentInput] = useState('');
+  // PR12 variante: modale storico in modalità "compare" per aggiungere simboli già cercati
+  const [historyOpen, setHistoryOpen] = useState(false);
 
   const addSymbol = () => {
     const value = currentInput.trim().toUpperCase();
@@ -26,6 +29,15 @@ export const ScreenerInput: React.FC<ScreenerInputProps> = ({
       setSymbols([...symbols, value]);
     }
     setCurrentInput('');
+  };
+
+  // PR12 variante: pick dalla modale storico — aggiunge il simbolo (max 6, no duplicati), resta in modale
+  const addFromHistory = (symbol: string) => {
+    const value = symbol.trim().toUpperCase();
+    if (!value) return;
+    if (!symbols.includes(value) && symbols.length < 6) {
+      setSymbols([...symbols, value]);
+    }
   };
 
   const removeSymbol = (symbol: string) => {
@@ -50,7 +62,8 @@ export const ScreenerInput: React.FC<ScreenerInputProps> = ({
       subtitle={t('screener.subtitle')}
     >
       <div className="flex flex-col gap-4">
-        <div className="flex gap-2">
+        {/* PR12 mobile: stack verticale sotto sm */}
+        <div className="flex flex-col sm:flex-row gap-2">
           <input
             type="text"
             value={currentInput}
@@ -58,7 +71,7 @@ export const ScreenerInput: React.FC<ScreenerInputProps> = ({
             onKeyDown={handleKeyDown}
             placeholder={t('screener.placeholder')}
             aria-label={t('screener.placeholder')}
-            className="flex-1 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+            className="w-full sm:flex-1 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
             disabled={symbols.length >= 6}
           />
           <Button
@@ -66,10 +79,21 @@ export const ScreenerInput: React.FC<ScreenerInputProps> = ({
             onClick={addSymbol}
             disabled={symbols.length >= 6}
             type="button"
+            icon={<Plus className="w-4 h-4" />}
+            iconOnlyOnMobile
           >
-            <span className="flex items-center gap-1">
-              <Plus className="w-4 h-4" /> {t('screener.add')}
-            </span>
+            {t('screener.add')}
+          </Button>
+          {/* PR12 variante: "+Add da history" accanto a "+Add" */}
+          <Button
+            variant="secondary"
+            onClick={() => setHistoryOpen(true)}
+            disabled={symbols.length >= 6}
+            type="button"
+            icon={<History className="w-4 h-4" />}
+            iconOnlyOnMobile
+          >
+            {t('screener.addFromHistory')}
           </Button>
         </div>
 
@@ -99,22 +123,28 @@ export const ScreenerInput: React.FC<ScreenerInputProps> = ({
             onClick={handleSubmit}
             disabled={symbols.length === 0 || isLoading}
             type="button"
+            icon={isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+            iconOnlyOnMobile
+            aria-label={isLoading ? t('screener.running') : t('screener.run')}
           >
-            {isLoading ? (
-              <span className="flex items-center gap-2">
-                <Loader2 className="w-4 h-4 animate-spin" /> {t('screener.running')}
-              </span>
-            ) : (
-              <span className="flex items-center gap-2">
-                <Search className="w-4 h-4" /> {t('screener.run')}
-              </span>
-            )}
+            {isLoading ? t('screener.running') : t('screener.run')}
           </Button>
           <span className="text-sm text-gray-500 dark:text-gray-400">
             {t('screener.count', { count: symbols.length })}
           </span>
         </div>
       </div>
+
+      {/* PR12 variante: modale storico in modalità compare — pick = aggiungi simbolo, resta aperta */}
+      {historyOpen && (
+        <HistoryModal
+          mode="compare"
+          onClose={() => setHistoryOpen(false)}
+          onSelect={() => setHistoryOpen(false)}
+          onPickSymbol={addFromHistory}
+          pickedSymbols={symbols}
+        />
+      )}
     </Card>
   );
 };

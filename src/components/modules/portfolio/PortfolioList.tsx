@@ -79,15 +79,16 @@ export const PortfolioList: React.FC = () => {
           variant="secondary"
           onClick={handleRefreshPrices}
           disabled={isRefreshing || positions.length === 0}
-          className="flex items-center gap-2"
+          icon={<RefreshCw size={16} className={isRefreshing ? 'animate-spin' : ''} />}
+          iconOnlyOnMobile
+          aria-label={isRefreshing ? t("portfolio.refreshing") : t("portfolio.refresh")}
         >
-          <RefreshCw size={16} className={isRefreshing ? 'animate-spin' : ''} />
           {isRefreshing ? t("portfolio.refreshing") : t("portfolio.refresh")}
         </Button>
       </div>
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <Card className="!p-4">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-primary-50 dark:bg-primary-900/40 rounded-lg">

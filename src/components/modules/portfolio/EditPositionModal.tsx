@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
-import { X } from "lucide-react";
-import { Button, Input } from "@/components/common";
+import { createPortal } from "react-dom";
+import { Check, X } from "lucide-react";
+import { Button, Input, Select } from "@/components/common";
 import { useAppStore } from "@/store";
 import { useTranslation } from "@/i18n";
 import { PortfolioPosition } from "@/types";
@@ -91,7 +92,9 @@ export const EditPositionModal: React.FC<EditPositionModalProps> = ({
     onClose();
   };
 
-  return (
+  // Bug recurrente (voir ERROR_LOG): modale fixed dentro un antenato con transform/filter →
+  // si comporta da absolute. Sempre montare via portal su document.body.
+  return createPortal(
     // Overlay backdrop
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50">
       <div className="bg-white dark:bg-gray-900 rounded-xl shadow-2xl w-full max-w-lg">
@@ -146,23 +149,18 @@ export const EditPositionModal: React.FC<EditPositionModalProps> = ({
             />
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              {t("portfolio.sectorLabel")}
-            </label>
-            <select
-              value={form.sector}
-              onChange={handleChange("sector")}
-              className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent bg-white dark:bg-gray-900"
-            >
-              <option value="">{t("portfolio.sectorSelect")}</option>
-              {SECTOR_KEYS.map((key) => (
-                <option key={key} value={key}>
-                  {t(`sector.${key}`)}
-                </option>
-              ))}
-            </select>
-          </div>
+          <Select
+            label={t("portfolio.sectorLabel")}
+            value={form.sector}
+            onChange={handleChange("sector")}
+          >
+            <option value="">{t("portfolio.sectorSelect")}</option>
+            {SECTOR_KEYS.map((key) => (
+              <option key={key} value={key}>
+                {t(`sector.${key}`)}
+              </option>
+            ))}
+          </Select>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
@@ -179,12 +177,15 @@ export const EditPositionModal: React.FC<EditPositionModalProps> = ({
 
         {/* Footer */}
         <div className="flex justify-end gap-3 p-6 border-t border-gray-100 dark:border-gray-800">
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="secondary" onClick={onClose} icon={<X className="w-4 h-4" />} iconOnlyOnMobile>
             {t("portfolio.cancel")}
           </Button>
-          <Button onClick={handleSave}>{t("portfolio.saveChanges")}</Button>
+          <Button onClick={handleSave} icon={<Check className="w-4 h-4" />} iconOnlyOnMobile>
+            {t("portfolio.saveChanges")}
+          </Button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

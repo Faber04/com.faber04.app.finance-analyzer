@@ -89,7 +89,7 @@ export const JournalEntryCard: React.FC<JournalEntryCardProps> = ({
 
       {/* Trade Details (if applicable) */}
       {(entry.type === 'buy' || entry.type === 'sell') && entry.pricePerShare && (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4 p-3 bg-gray-50 dark:bg-gray-800/60 rounded-lg">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-4 p-3 bg-gray-50 dark:bg-gray-800/60 rounded-lg">
           <div>
             <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">{t('journal.cardSharePrice')}</p>
             <p className="font-semibold text-gray-900 dark:text-gray-100">{formatCurrency(entry.pricePerShare)}</p>

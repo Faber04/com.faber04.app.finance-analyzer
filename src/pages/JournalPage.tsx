@@ -30,9 +30,10 @@ export const JournalPage: React.FC = () => {
         </div>
         <Button
           onClick={() => setShowAddForm(!showAddForm)}
-          className="flex items-center"
+          icon={<Plus className="w-4 h-4" />}
+          iconOnlyOnMobile
+          aria-label={showAddForm ? t('journal.hideForm') : t('journal.newEntry')}
         >
-          <Plus className="w-4 h-4 mr-2" />
           {showAddForm ? t('journal.hideForm') : t('journal.newEntry')}
         </Button>
       </div>

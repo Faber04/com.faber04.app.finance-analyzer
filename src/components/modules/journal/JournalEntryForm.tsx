@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Card, Button, Input } from '@/components/common';
+import { Check, X } from 'lucide-react';
+import { Card, Button, Input, Select } from '@/components/common';
 import { useTranslation } from '@/i18n';
 import { JournalEntry } from '@/types';
 
@@ -104,20 +105,15 @@ export const JournalEntryForm: React.FC<JournalEntryFormProps> = ({
 
         {/* riga 2: Tipo e Data */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              {t('journal.entryTypeLabel')}
-            </label>
-            <select
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
-              value={formData.type}
-              onChange={(e) => handleChange('type', e.target.value)}
-            >
-              <option value="note">{t('journal.entryNote')}</option>
-              <option value="buy">{t('journal.entryBuy')}</option>
-              <option value="sell">{t('journal.entrySell')}</option>
-            </select>
-          </div>
+          <Select
+            label={t('journal.entryTypeLabel')}
+            value={formData.type}
+            onChange={(e) => handleChange('type', e.target.value)}
+          >
+            <option value="note">{t('journal.entryNote')}</option>
+            <option value="buy">{t('journal.entryBuy')}</option>
+            <option value="sell">{t('journal.entrySell')}</option>
+          </Select>
           <Input
             label={t('journal.dateLabel')}
             type="date"
@@ -203,21 +199,16 @@ export const JournalEntryForm: React.FC<JournalEntryFormProps> = ({
         <div className="p-4 bg-primary-50 dark:bg-primary-500/10 rounded-lg border border-primary-100 space-y-4">
              <h4 className="text-sm font-bold text-gray-800 dark:text-gray-200">{t('journal.retroTitle')}</h4>
              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                 <div>
-                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                      {t('journal.outcomeLabel')}
-                    </label>
-                    <select
-                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
-                      value={formData.outcome || ''}
-                      onChange={(e) => handleChange('outcome', e.target.value || undefined)}
-                    >
-                      <option value="">{t('journal.outcomeNone')}</option>
-                      <option value="success">{t('journal.outcomeSuccess')}</option>
-                      <option value="failure">{t('journal.outcomeFailure')}</option>
-                      <option value="learning">{t('journal.outcomeLearning')}</option>
-                    </select>
-                  </div>
+                 <Select
+                    label={t('journal.outcomeLabel')}
+                    value={formData.outcome || ''}
+                    onChange={(e) => handleChange('outcome', e.target.value || undefined)}
+                  >
+                    <option value="">{t('journal.outcomeNone')}</option>
+                    <option value="success">{t('journal.outcomeSuccess')}</option>
+                    <option value="failure">{t('journal.outcomeFailure')}</option>
+                    <option value="learning">{t('journal.outcomeLearning')}</option>
+                  </Select>
              </div>
              <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
@@ -233,11 +224,23 @@ export const JournalEntryForm: React.FC<JournalEntryFormProps> = ({
         </div>
 
         {/* Azioni */}
-        <div className="flex justify-end space-x-3 pt-4 border-t border-gray-100 dark:border-gray-800">
-          <Button type="button" variant="secondary" onClick={onCancel}>
+        <div className="flex justify-end gap-3 pt-4 border-t border-gray-100 dark:border-gray-800">
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={onCancel}
+            icon={<X className="w-4 h-4" />}
+            iconOnlyOnMobile
+          >
             {t('journal.cancel')}
           </Button>
-          <Button type="submit" variant="primary">
+          <Button
+            type="submit"
+            variant="primary"
+            icon={<Check className="w-4 h-4" />}
+            iconOnlyOnMobile
+            aria-label={initialData ? t('journal.saveEdit') : t('journal.saveNew')}
+          >
             {initialData ? t('journal.saveEdit') : t('journal.saveNew')}
           </Button>
         </div>

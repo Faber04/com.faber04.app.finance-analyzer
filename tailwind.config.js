@@ -44,11 +44,13 @@ export default {
         },
         success: {
           50: '#f0fdf4',
+          400: '#4ade80', // PR12: serve per dark:fill-success-400 / dark:text-success-400 (anello score)
           500: '#22c55e',
           700: '#15803d',
         },
         danger: {
           50: '#fef2f2',
+          400: '#f87171', // PR12: idem per danger-400 in dark
           500: '#ef4444',
           700: '#b91c1c',
         },

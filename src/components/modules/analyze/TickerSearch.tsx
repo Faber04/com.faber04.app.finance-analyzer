@@ -76,17 +76,12 @@ export const TickerSearch: React.FC<TickerSearchProps> = ({ onDataLoaded, onSear
           disabled={!symbol.trim() || isLoading}
           size="lg"
           type="button"
+          icon={isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Download className="w-5 h-5" />}
+          iconOnlyOnMobile
+          aria-label={isLoading ? t('analyze.heroSearching') : t('analyze.loadButton')}
           className="bg-brand-teal text-brand-navy hover:bg-primary-400 shrink-0"
         >
-          {isLoading ? (
-            <span className="flex items-center gap-2">
-              <Loader2 className="w-5 h-5 animate-spin" /> {t('analyze.heroSearching')}
-            </span>
-          ) : (
-            <span className="flex items-center gap-2">
-              <Download className="w-5 h-5" /> {t('analyze.loadButton')}
-            </span>
-          )}
+          {isLoading ? t('analyze.heroSearching') : t('analyze.loadButton')}
         </Button>
       </div>
       {error && (

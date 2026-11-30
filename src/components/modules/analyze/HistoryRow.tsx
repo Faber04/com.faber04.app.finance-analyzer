@@ -6,23 +6,51 @@ import { scoreBadgeClass } from './score-badge';
 
 interface HistoryRowProps {
   entry: SearchHistoryEntry;
-  onSelect: (entry: SearchHistoryEntry) => void;
+  // PR12 variante: in HistoryPanel la riga NON è un link (c'è il pulsante "Apri in single") → selectable=false
+  onSelect?: (entry: SearchHistoryEntry) => void;
+  selectable?: boolean;
   actions?: React.ReactNode; // bottoni a destra (refresh/delete in modale, apri in single/compare nel pannello)
+  // PR12 variante: in modale "compare" le voci già aggiunte sono disabilitate e marchiate
+  disabled?: boolean;
+  disabledLabel?: string;
 }
 
 // Riga di una voce di storico: ticker + nome, badge score se analizzata, "quanto tempo fa" (PR11)
-export const HistoryRow: React.FC<HistoryRowProps> = ({ entry, onSelect, actions }) => {
+export const HistoryRow: React.FC<HistoryRowProps> = ({
+  entry,
+  onSelect,
+  selectable = true,
+  actions,
+  disabled = false,
+  disabledLabel,
+}) => {
   const { t, locale } = useTranslation();
+  const clickable = selectable && !disabled && Boolean(onSelect);
 
   return (
     <div
-      role="button"
-      tabIndex={0}
-      onClick={() => onSelect(entry)}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter') onSelect(entry);
-      }}
-      className="flex items-center gap-3 p-3 rounded-lg cursor-pointer border border-transparent hover:bg-gray-50 hover:border-gray-200 dark:hover:bg-gray-800/60 dark:hover:border-gray-700"
+      role={clickable ? 'button' : undefined}
+      tabIndex={clickable ? 0 : undefined}
+      aria-disabled={disabled || undefined}
+      onClick={
+        clickable
+          ? () => onSelect?.(entry)
+          : undefined
+      }
+      onKeyDown={
+        clickable
+          ? (e) => {
+              if (e.key === 'Enter') onSelect?.(entry);
+            }
+          : undefined
+      }
+      className={`flex flex-wrap items-center gap-3 p-3 rounded-lg border border-transparent ${
+        !clickable
+          ? disabled
+            ? 'opacity-60 cursor-default'
+            : 'cursor-default'
+          : 'cursor-pointer hover:bg-gray-50 hover:border-gray-200 dark:hover:bg-gray-800/60 dark:hover:border-gray-700'
+      }`}
     >
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
@@ -43,6 +71,11 @@ export const HistoryRow: React.FC<HistoryRowProps> = ({ entry, onSelect, actions
           {t('history.fetchedAt', { date: new Date(entry.fetchedAt).toLocaleDateString(locale) })}
         </div>
       </div>
+      {disabled && disabledLabel && (
+        <span className="shrink-0 text-xs font-semibold px-2 py-0.5 rounded-full bg-success-50 text-success-700 dark:bg-success-500/10 dark:text-success-400">
+          {disabledLabel}
+        </span>
+      )}
       {actions && (
         <div className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
           {actions}

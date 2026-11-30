@@ -5,6 +5,7 @@ import {
   assessDataQuality,
   isFieldMissing,
   isFieldUnavailable,
+  isHistoryEntrySufficient,
   isZeroSuspect,
   unavailableAwareNumber,
 } from '@/utils/data-quality';
@@ -145,5 +146,27 @@ describe('assessDataQuality — campi opzionali (dcf, dividendPerShare visibili 
     );
     expect(report.optionalMissing).toContain('dcf');
     expect(report.optionalMissing).not.toContain('dividendPerShare');
+  });
+});
+
+describe('isHistoryEntrySufficient (PR12 variante: screener cache-first, no nuove chiamate API)', () => {
+  it('voce con tutti i required presenti → sufficiente', () => {
+    expect(isHistoryEntrySufficient({ financials: base, provenance: undefined })).toBe(true);
+  });
+
+  it('required hard-missing (provenance missing) → non sufficiente → rifetch', () => {
+    const prov: FieldProvenance = { netIncome: 'missing' };
+    expect(isHistoryEntrySufficient({ financials: { ...base, netIncome: 0 }, provenance: prov })).toBe(false);
+  });
+
+  it('required zero-sospetto (api + 0) → non sufficiente → rifetch', () => {
+    expect(isHistoryEntrySufficient({ financials: { ...base, revenue: 0 }, provenance: { revenue: 'api' } })).toBe(false);
+  });
+
+  it('campi opzionali mancanti (dcf, dividendo) NON bloccano: vanno in N/A', () => {
+    const prov: FieldProvenance = { dcf: 'missing', dividendPerShare: 'missing' };
+    expect(
+      isHistoryEntrySufficient({ financials: { ...base, dcf: undefined, dividendPerShare: undefined }, provenance: prov })
+    ).toBe(true);
   });
 });

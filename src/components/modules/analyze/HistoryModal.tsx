@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { RefreshCw, Trash2, X } from 'lucide-react';
 import { translateError } from '@/components/common';
 import { useAppStore } from '@/store';
@@ -13,11 +14,18 @@ import { ConfirmDeleteModal } from './ConfirmDeleteModal';
 interface HistoryModalProps {
   onClose: () => void;
   onSelect: (entry: SearchHistoryEntry) => void;
+  // PR12 variante: mode "compare" = la modale si apre da Compare ("+Add da history"),
+  // selezionare una voce la AGGIUNGE ai simboli (via onPickSymbol) e la modale resta aperta;
+  // le voci già presenti in pickedSymbols sono disabilitate e marchiate "Aggiunto"
+  mode?: 'single' | 'compare';
+  onPickSymbol?: (symbol: string) => void;
+  pickedSymbols?: string[];
 }
 
 // Modale "Inserisci da storico" (PR11, item 3): elenco voci con tempo relativo, refresh e cancella.
-// Selezionando una voce si chiude e si apre Single coi dati dello storico (gestito dal parent via onSelect).
-export const HistoryModal: React.FC<HistoryModalProps> = ({ onClose, onSelect }) => {
+// In mode "single" selezionando una voce si chiude e si apre Single coi dati dello storico (onSelect).
+// In mode "compare" selezionando una voce viene chiamata onPickSymbol e la modale resta aperta.
+export const HistoryModal: React.FC<HistoryModalProps> = ({ onClose, onSelect, mode = 'single', onPickSymbol, pickedSymbols }) => {
   const { t } = useTranslation();
   const searchHistory = useAppStore((s) => s.searchHistory);
   const upsertSearchHistory = useAppStore((s) => s.upsertSearchHistory);
@@ -28,6 +36,17 @@ export const HistoryModal: React.FC<HistoryModalProps> = ({ onClose, onSelect })
   const [pendingDelete, setPendingDelete] = useState<SearchHistoryEntry | null>(null);
 
   const sorted = [...searchHistory].sort((a, b) => b.lastViewedAt.localeCompare(a.lastViewedAt));
+
+  const isCompare = mode === 'compare';
+
+  const handleSelect = (entry: SearchHistoryEntry) => {
+    if (isCompare) {
+      onPickSymbol?.(entry.symbol);
+      // resta aperta per aggiungere altri simboli
+    } else {
+      onSelect(entry);
+    }
+  };
 
   // Refresh: rifà il fetch FMP (bypassando la cache), aggiorna la voce e ricalcola l'analisi, resta in modale
   const handleRefresh = async (symbol: string) => {
@@ -59,7 +78,9 @@ export const HistoryModal: React.FC<HistoryModalProps> = ({ onClose, onSelect })
     }
   };
 
-  return (
+  // Bug recurrente (voir ERROR_LOG): una modale con fixed dentro un antenato con transform/filter
+  // si comporta da absolute e resta "dentro il componente" — montarla sempre via portal su document.body
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50 overflow-y-auto"
       role="dialog"
@@ -70,7 +91,9 @@ export const HistoryModal: React.FC<HistoryModalProps> = ({ onClose, onSelect })
         <div className="flex items-center justify-between p-5 border-b border-gray-100 dark:border-gray-800">
           <div>
             <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100">{t('history.title')}</h2>
-            <p className="text-sm text-gray-500 dark:text-gray-400">{t('history.subtitle')}</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              {isCompare ? t('history.subtitleCompare') : t('history.subtitle')}
+            </p>
           </div>
           <button
             onClick={onClose}
@@ -91,11 +114,15 @@ export const HistoryModal: React.FC<HistoryModalProps> = ({ onClose, onSelect })
           {sorted.length === 0 ? (
             <p className="py-10 text-center text-sm text-gray-500 dark:text-gray-400">{t('history.emptyText')}</p>
           ) : (
-            sorted.map((entry) => (
+            sorted.map((entry) => {
+              const picked = isCompare && pickedSymbols?.includes(entry.symbol);
+              return (
               <HistoryRow
                 key={entry.symbol}
                 entry={entry}
-                onSelect={onSelect}
+                onSelect={handleSelect}
+                disabled={picked}
+                disabledLabel={t('history.added')}
                 actions={
                   <>
                     <button
@@ -120,13 +147,16 @@ export const HistoryModal: React.FC<HistoryModalProps> = ({ onClose, onSelect })
                   </>
                 }
               />
-            ))
+              );
+            })
           )}
         </div>
 
         <div className="flex items-center justify-between p-4 border-t border-gray-100 dark:border-gray-800">
           <span className="text-xs text-gray-500 dark:text-gray-400">{t('history.count', { count: sorted.length })}</span>
-          <span className="text-xs text-gray-400 dark:text-gray-500">{t('history.selectHint')}</span>
+          <span className="text-xs text-gray-400 dark:text-gray-500">
+            {isCompare ? t('history.selectHintCompare') : t('history.selectHint')}
+          </span>
         </div>
       </div>
 
@@ -141,6 +171,7 @@ export const HistoryModal: React.FC<HistoryModalProps> = ({ onClose, onSelect })
           }}
         />
       )}
-    </div>
+    </div>,
+    document.body
   );
 };

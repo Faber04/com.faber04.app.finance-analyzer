@@ -45,13 +45,11 @@ export const ConfirmDeleteModal: React.FC<ConfirmDeleteModalProps> = ({ entry, o
           </button>
         </div>
         <div className="mt-6 flex justify-end gap-3">
-          <Button variant="secondary" onClick={onCancel} type="button">
+          <Button variant="secondary" onClick={onCancel} type="button" icon={<X className="w-4 h-4" />} iconOnlyOnMobile>
             {t('history.deleteCancel')}
           </Button>
-          <Button variant="danger" onClick={onConfirm} type="button">
-            <span className="flex items-center gap-2">
-              <Trash2 className="w-4 h-4" /> {t('history.deleteConfirm')}
-            </span>
+          <Button variant="danger" onClick={onConfirm} type="button" icon={<Trash2 className="w-4 h-4" />} iconOnlyOnMobile>
+            {t('history.deleteConfirm')}
           </Button>
         </div>
       </div>

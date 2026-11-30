@@ -1,5 +1,5 @@
 import React from 'react';
-import { Card, Input } from '@/components/common';
+import { Card, Input, Select } from '@/components/common';
 import { useTranslation } from '@/i18n';
 import { Search } from 'lucide-react';
 
@@ -43,21 +43,16 @@ export const JournalFilters: React.FC<JournalFiltersProps> = ({
         </div>
 
         {/* Filtro Tipo */}
-        <div>
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-            {t('journal.typeLabel')}
-          </label>
-          <select
-            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
-            value={typeFilter}
-            onChange={(e) => onTypeFilterChange(e.target.value)}
-          >
-            <option value="all">{t('journal.typeAll')}</option>
-            <option value="note">{t('journal.typeNote')}</option>
-            <option value="buy">{t('journal.typeBuy')}</option>
-            <option value="sell">{t('journal.typeSell')}</option>
-          </select>
-        </div>
+        <Select
+          label={t('journal.typeLabel')}
+          value={typeFilter}
+          onChange={(e) => onTypeFilterChange(e.target.value)}
+        >
+          <option value="all">{t('journal.typeAll')}</option>
+          <option value="note">{t('journal.typeNote')}</option>
+          <option value="buy">{t('journal.typeBuy')}</option>
+          <option value="sell">{t('journal.typeSell')}</option>
+        </Select>
 
         {/* Filtro Tag */}
         <div>
