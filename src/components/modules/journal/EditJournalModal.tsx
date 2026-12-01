@@ -40,7 +40,9 @@ export const EditJournalModal: React.FC<EditJournalModalProps> = ({
       aria-modal="true"
       aria-label={t('journal.editModal')}
     >
-      <div className="relative w-full max-w-2xl bg-white dark:bg-gray-900 dark:border dark:border-gray-800 rounded-lg shadow-xl my-8">
+      {/* max-h-[80vh]: la modale occupa al massimo l'80% dell'altezza della viewport;
+          il contenuto eccedente scorre dentro il pannello (overflow-y-auto) */}
+      <div className="relative w-full max-w-2xl bg-white dark:bg-gray-900 dark:border dark:border-gray-800 rounded-lg shadow-xl my-8 max-h-[80vh] overflow-y-auto">
          <JournalEntryForm
             initialData={entry}
             onSubmit={handleSubmit}
