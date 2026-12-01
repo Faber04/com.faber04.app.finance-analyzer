@@ -1,7 +1,7 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Card } from '@/components/common';
 import { useTranslation } from '@/i18n';
-import { CompanyFinancials, FieldProvenance } from '@/types';
+import { CompanyFinancials, CriterionConfig, CriterionDirection, FieldProvenance } from '@/types';
 import { assessDataQuality, ANALYSIS_FIELD_LABEL_KEY } from '@/utils/data-quality';
 import { isMockProvenance } from '@/data/mock';
 import { AlertTriangle } from 'lucide-react';
@@ -65,11 +65,60 @@ interface FinancialsPanelProps {
   onChange: (patch: Partial<CompanyFinancials>) => void;
   // PR13: se presente, i campi mancanti vengono evidenziati e riepilogati in testa
   provenance?: FieldProvenance | null;
+  // criteri di valutazione come tab interna del pannello (prima era un Card separato)
+  criteria: CriterionConfig[];
 }
 
-// Pannello unico dei dati fondamentali: tabella compatta, editabile inline (PR7)
-export const FinancialsPanel: React.FC<FinancialsPanelProps> = ({ value, onChange, provenance }) => {
+const DIRECTION_SYMBOL: Record<CriterionDirection, string> = { gt: '>', ge: '≥', lt: '<', le: '≤' };
+
+// Tabella criteri di valutazione: SOLO LETTURA, criteri Graham/Buffett fissi (ex CriteriaPanel)
+const CriteriaTable: React.FC<{ value: CriterionConfig[] }> = ({ value }) => {
   const { t } = useTranslation();
+  return (
+    <div className="overflow-x-auto no-scrollbar">
+      <table className="w-full table-fixed text-sm">
+        <thead>
+          <tr className="text-left text-xs text-gray-500 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700">
+            <th scope="col" className="py-1.5 pr-4 font-medium w-2/5">{t('analyze.colField')}</th>
+            <th scope="col" className="py-1.5 pr-4 font-medium w-2/5">{t('analyze.colBenchmark')}</th>
+            <th scope="col" className="py-1.5 pr-4 font-medium w-1/5">{t('analyze.colWeight')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {value.map((c) => (
+            <tr key={c.id} className="border-b border-gray-100 dark:border-gray-800">
+              {/* testo a capo dentro la colonna (mai nowrap): Campo non sfora su Soglia */}
+              <td className="py-1.5 pr-4 text-gray-700 dark:text-gray-300 break-words align-top">{t(c.nameKey)}</td>
+              <td className="py-1.5 pr-4 text-gray-600 dark:text-gray-400 break-words">
+                {c.threshold !== null
+                  ? `${DIRECTION_SYMBOL[c.direction]} ${c.threshold}${c.unit === '%' ? '%' : ''}`
+                  : c.id === 'graham'
+                    ? 'prezzo < √(22.5·EPS·BVPS)'
+                    : c.id === 'ncav'
+                      ? 'prezzo < ⅔·NCAV/share'
+                      : 'prezzo < 70% DCF'}
+              </td>
+              <td className="py-1.5 pr-4 text-gray-600 dark:text-gray-400 break-words">{c.weight}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+};
+
+// Pannello unico dei dati fondamentali: tabella compatta, editabile inline (PR7),
+// con tab interna per i criteri di valutazione
+type InnerTab = 'data' | 'criteria';
+
+export const FinancialsPanel: React.FC<FinancialsPanelProps> = ({ value, onChange, provenance, criteria }) => {
+  const { t } = useTranslation();
+  // tab interna del pannello: 'data' (tabella editabile) | 'criteria' (solo lettura)
+  const [innerTab, setInnerTab] = useState<InnerTab>('data');
+  const innerTabs: { id: InnerTab; label: string }[] = [
+    { id: 'data', label: t('analyze.tabData') },
+    { id: 'criteria', label: t('analyze.criteriaPanelTitle') },
+  ];
 
   // PR13: qualità dei dati in arrivo (campi necessari mancanti / zero sospetti)
   const quality = useMemo(() => assessDataQuality(value, provenance), [value, provenance]);
@@ -90,7 +139,38 @@ export const FinancialsPanel: React.FC<FinancialsPanelProps> = ({ value, onChang
 
   return (
     <Card title={t('analyze.dataPanelTitle')} subtitle={t('analyze.dataPanelSubtitle')}>
-      <div className="space-y-5">
+      {/* Tab interne al pannello: Dati | Criteri di valutazione (ex pannello separato) */}
+      <div
+        className="flex gap-2 border-b border-gray-200 dark:border-gray-700 overflow-x-auto overflow-y-hidden no-scrollbar mb-5"
+        role="tablist"
+        aria-label={t('analyze.dataPanelTitle')}
+      >
+        {innerTabs.map((tabItem) => {
+          const isActive = innerTab === tabItem.id;
+          return (
+            <button
+              key={tabItem.id}
+              id={`fin-inner-tab-${tabItem.id}`}
+              role="tab"
+              aria-selected={isActive}
+              aria-controls={`fin-inner-panel-${tabItem.id}`}
+              onClick={() => setInnerTab(tabItem.id)}
+              type="button"
+              className={`
+                px-3 sm:px-4 py-2 -mb-px border-b-2 text-sm font-semibold transition-colors whitespace-nowrap shrink-0
+                ${isActive
+                  ? 'border-primary-600 text-primary-700 dark:text-primary-300'
+                  : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-800 hover:border-gray-300 dark:hover:border-gray-600'}
+              `}
+            >
+              {tabItem.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {innerTab === 'data' && (
+      <div className="space-y-5" role="tabpanel" id="fin-inner-panel-data" aria-labelledby="fin-inner-tab-data">
         {/* PR14: badge "dati demo" quando il pannello mostra un dataset mock pre-scaricato */}
         {isMockProvenance(provenance) && (
           <span className="inline-flex w-fit items-center rounded-full bg-brand-teal/15 px-2.5 py-1 text-xs font-semibold text-primary-700 dark:bg-brand-teal/25 dark:text-brand-teal">
@@ -194,6 +274,14 @@ export const FinancialsPanel: React.FC<FinancialsPanelProps> = ({ value, onChang
           </div>
         ))}
       </div>
+      )}
+
+      {innerTab === 'criteria' && (
+        <div role="tabpanel" id="fin-inner-panel-criteria" aria-labelledby="fin-inner-tab-criteria">
+          <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">{t('analyze.criteriaPanelSubtitle')}</p>
+          <CriteriaTable value={criteria} />
+        </div>
+      )}
     </Card>
   );
 };

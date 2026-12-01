@@ -24,6 +24,7 @@ export const it: Dictionary = {
   'analyze.tabsLabel': 'Modalità di analisi',
   'analyze.tabSingle': 'Single',
   'analyze.tabCompare': 'Compare (≤6)',
+  'analyze.tabData': 'Dati',
   'analyze.provenanceTitle': 'Provenance dati',
   'analyze.provenanceSubtitle': 'Origine di ogni numero: ogni valore è risalibile',
   'analyze.compareNew': 'Nuovo confronto',

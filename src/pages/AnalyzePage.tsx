@@ -11,7 +11,6 @@ import {
   TickerSearch,
   AnalysisSkeleton,
   FinancialsPanel,
-  CriteriaPanel,
   HistoryModal,
   HistoryPanel,
 } from '@/components/modules/analyze';
@@ -304,10 +303,11 @@ export const AnalyzePage: React.FC = () => {
     setScreenerErrors([]);
   };
 
+  // Ordine richiesto: Single - History - Compare
   const tabs: { id: AnalyzeTab; label: string; icon: typeof Search }[] = [
     { id: 'single', label: t('analyze.tabSingle'), icon: Search },
-    { id: 'compare', label: t('analyze.tabCompare'), icon: Layers },
     { id: 'history', label: t('analyze.tabHistory'), icon: History },
+    { id: 'compare', label: t('analyze.tabCompare'), icon: Layers },
   ];
 
   return (
@@ -388,8 +388,8 @@ export const AnalyzePage: React.FC = () => {
                 value={draft}
                 provenance={draftProvenance}
                 onChange={handleDraftChange}
+                criteria={DEFAULT_CRITERIA}
               />
-              <CriteriaPanel value={DEFAULT_CRITERIA} />
             </>
           )}
 
