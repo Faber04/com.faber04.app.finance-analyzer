@@ -405,4 +405,8 @@ export const en: Dictionary = {
   'dataQuality.optionalSummary': 'Optional data missing (related ratios/criteria will be N/A): {fields}',
   'dataQuality.bannerText': '{count} data needed for the quantitative analysis is missing ({fields}). Affected criteria will be N/A.',
   'dataQuality.missingInVerdict': 'Missing fields: {fields}',
+
+  // Mock predefined data (PR14) — bundled datasets for AAPL, GOOGL, META, NVDA
+  'mock.badge': 'Demo data',
+  'mock.banner': 'Demo data downloaded on {date}, served because the API is unreachable or the symbol is in the demo set. Search again with the API active (or use "Refresh" in history) for up-to-date data.',
 };

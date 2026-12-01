@@ -3,6 +3,7 @@ import { Card } from '@/components/common';
 import { FieldProvenance, HistoricalMetrics, ProvenanceSource, ValueInvestingScore } from '@/types';
 import { useTranslation } from '@/i18n';
 import { ANALYSIS_FIELD_LABEL_KEY } from '@/utils/data-quality';
+import { isMockProvenance } from '@/data/mock';
 import { CheckCircle2, MinusCircle, XCircle, AlertTriangle } from 'lucide-react';
 import { Line, LineChart, ResponsiveContainer, YAxis } from 'recharts';
 
@@ -77,7 +78,7 @@ export const VerdictCard: React.FC<VerdictCardProps> = ({ score, history, report
   const trendUsesRoe = (history ?? []).some((h) => h.roe !== null && h.roe !== undefined);
 
   // Badge provenance compatto: quanti campi per sorgente
-  const provCounts: Record<ProvenanceSource, number> = { api: 0, derived: 0, missing: 0, manual: 0 };
+  const provCounts: Record<ProvenanceSource, number> = { api: 0, derived: 0, missing: 0, manual: 0, mock: 0 };
   if (provenance) {
     for (const source of Object.values(provenance)) {
       if (source in provCounts) provCounts[source] += 1;
@@ -187,6 +188,12 @@ export const VerdictCard: React.FC<VerdictCardProps> = ({ score, history, report
                 missing: provCounts.missing,
                 manual: provCounts.manual,
               })}
+              {/* PR14: badge "dati demo" se la provenance contiene campi mock */}
+              {isMockProvenance(provenance) && (
+                <span className="ml-2 inline-flex items-center rounded-full bg-brand-teal/15 px-2 py-0.5 font-semibold text-primary-700 dark:bg-brand-teal/25 dark:text-brand-teal">
+                  {t('mock.badge')}
+                </span>
+              )}
             </p>
           )}
 

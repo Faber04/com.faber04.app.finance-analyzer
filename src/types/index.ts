@@ -130,8 +130,8 @@ export interface Portfolio {
   totalGainLossPercent: number;
 }
 
-// Provenance di ogni campo: api = preso dall'API, derived = calcolato/fallback, missing = assente, manual = inserito a mano
-export type ProvenanceSource = 'api' | 'derived' | 'missing' | 'manual';
+// Provenance di ogni campo: api = preso dall'API, derived = calcolato/fallback, missing = assente, manual = inserito a mano, mock = dataset demo pre-scaricato (PR14)
+export type ProvenanceSource = 'api' | 'derived' | 'missing' | 'manual' | 'mock';
 export type FieldProvenance = Record<string, ProvenanceSource>;
 
 // Risultato dell'auto-fill FMP: dati + provenance + storico 10y
@@ -200,6 +200,8 @@ export interface AppState {
   // Storico ricerche (PR10, persistito) e bozza Analyze (PR10, session-only)
   searchHistory: SearchHistoryEntry[];
   analyzeDraft: AnalyzeDraft | null;
+  // PR14: simboli mock (AAPL, GOOGL, META, NVDA) eliminati dall'utente — il seed all'avvio non li reinserisce
+  deletedMockSymbols: string[];
 
   // Portfolio
   portfolio: Portfolio;

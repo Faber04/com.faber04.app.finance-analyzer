@@ -95,7 +95,7 @@ export const isFieldMissing = (
   return isInvalidValue(value);
 };
 
-/** Zero sospetto: 0 su un campo dove 0 quasi certamente è un dato assente, solo se arriva da API (mai se manual) */
+/** Zero sospetto: 0 su un campo dove 0 quasi certamente è un dato assente, solo se arriva da api/derived (mai se manual o mock — PR14: nei dati demo lo 0 è un valore reale, es. dividendo assente) */
 export const isZeroSuspect = (
   field: string,
   value: unknown,

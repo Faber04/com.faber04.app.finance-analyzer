@@ -1,0 +1,142 @@
+{
+  "symbol": "GOOGL",
+  "fetchedAt": "2026-12-01T00:00:00.000Z",
+  "source": "mock dataset pre-scaricato (dati FY più recenti disponibili al 2026-12-01; fonte: FMP-like fundamentals + quote di mercato)",
+  "financials": {
+    "symbol": "GOOGL",
+    "companyName": "Alphabet Inc",
+    "sector": "Communication Services",
+    "industry": "Internet Content & Information",
+    "revenue": 402836,
+    "netIncome": 132170,
+    "totalAssets": 595281,
+    "totalLiabilities": 180016,
+    "shareholdersEquity": 415265,
+    "longTermDebt": 46547,
+    "currentAssets": 206038,
+    "currentLiabilities": 102745,
+    "eps": 10.82,
+    "bookValuePerShare": 34.3535,
+    "dividendPerShare": 0.83,
+    "currentPrice": 294.7,
+    "sharesOutstanding": 12219.42,
+    "marketCap": 3601063.04,
+    "reportDate": "2025-12-31",
+    "currency": "USD"
+  },
+  "provenance": {
+    "symbol": "mock",
+    "companyName": "mock",
+    "currentPrice": "mock",
+    "currency": "mock",
+    "reportDate": "mock",
+    "sharesOutstanding": "mock",
+    "marketCap": "mock",
+    "eps": "mock",
+    "bookValuePerShare": "mock",
+    "dividendPerShare": "mock",
+    "longTermDebt": "mock",
+    "revenue": "mock",
+    "netIncome": "mock",
+    "totalAssets": "mock",
+    "totalLiabilities": "mock",
+    "shareholdersEquity": "mock",
+    "currentAssets": "mock",
+    "currentLiabilities": "mock",
+    "inventory": "missing",
+    "dcf": "missing",
+    "roic": "missing"
+  },
+  "history": [
+    {
+      "date": "2025-12-31",
+      "eps": 10.82,
+      "roe": 35.7,
+      "revenue": 402836,
+      "netIncome": 132170,
+      "dividendPerShare": 0.83,
+      "bookValuePerShare": 34.35
+    },
+    {
+      "date": "2024-12-31",
+      "eps": 8.05,
+      "roe": 32.91,
+      "revenue": 350018,
+      "netIncome": 100118,
+      "dividendPerShare": 0.6,
+      "bookValuePerShare": 26.62
+    },
+    {
+      "date": "2023-12-31",
+      "eps": 5.8,
+      "roe": 27.36,
+      "revenue": 307394,
+      "netIncome": 73795,
+      "dividendPerShare": null,
+      "bookValuePerShare": 22.74
+    },
+    {
+      "date": "2022-12-31",
+      "eps": 4.56,
+      "roe": 23.62,
+      "revenue": 282836,
+      "netIncome": 59972,
+      "dividendPerShare": null,
+      "bookValuePerShare": 19.93
+    },
+    {
+      "date": "2021-12-31",
+      "eps": 5.61,
+      "roe": 32.07,
+      "revenue": 257637,
+      "netIncome": 76033,
+      "dividendPerShare": null,
+      "bookValuePerShare": 19
+    },
+    {
+      "date": "2020-12-31",
+      "eps": 2.93,
+      "roe": 19,
+      "revenue": 182527,
+      "netIncome": 40269,
+      "dividendPerShare": null,
+      "bookValuePerShare": 16.48
+    },
+    {
+      "date": "2019-12-31",
+      "eps": 2.46,
+      "roe": 18.12,
+      "revenue": 161857,
+      "netIncome": 34343,
+      "dividendPerShare": null,
+      "bookValuePerShare": 14.63
+    },
+    {
+      "date": "2018-12-31",
+      "eps": 2.185,
+      "roe": 18.62,
+      "revenue": 136819,
+      "netIncome": 30736,
+      "dividendPerShare": null,
+      "bookValuePerShare": 12.77
+    },
+    {
+      "date": "2017-12-31",
+      "eps": 0.9,
+      "roe": 8.69,
+      "revenue": 110855,
+      "netIncome": 12662,
+      "dividendPerShare": null,
+      "bookValuePerShare": 10.97
+    },
+    {
+      "date": "2016-12-31",
+      "eps": 1.3925,
+      "roe": 15.02,
+      "revenue": 90272,
+      "netIncome": 19478,
+      "dividendPerShare": null,
+      "bookValuePerShare": 10.06
+    }
+  ]
+}

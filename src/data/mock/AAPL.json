@@ -1,0 +1,143 @@
+{
+  "symbol": "AAPL",
+  "fetchedAt": "2026-12-01T00:00:00.000Z",
+  "source": "mock dataset pre-scaricato (dati FY più recenti disponibili al 2026-12-01; fonte: FMP-like fundamentals + quote di mercato)",
+  "financials": {
+    "symbol": "AAPL",
+    "companyName": "Apple Inc",
+    "sector": "Technology",
+    "industry": "Consumer Electronics",
+    "revenue": 416161,
+    "netIncome": 112010,
+    "totalAssets": 359241,
+    "totalLiabilities": 285508,
+    "shareholdersEquity": 73733,
+    "longTermDebt": 78328,
+    "currentAssets": 147957,
+    "currentLiabilities": 165631,
+    "inventory": 5718,
+    "eps": 7.46,
+    "bookValuePerShare": 4.99098,
+    "dividendPerShare": 1.02,
+    "currentPrice": 354.08,
+    "sharesOutstanding": 14532.182,
+    "marketCap": 5145555,
+    "reportDate": "2025-09-27",
+    "currency": "USD"
+  },
+  "provenance": {
+    "symbol": "mock",
+    "companyName": "mock",
+    "currentPrice": "mock",
+    "currency": "mock",
+    "reportDate": "mock",
+    "sharesOutstanding": "mock",
+    "marketCap": "mock",
+    "eps": "mock",
+    "bookValuePerShare": "mock",
+    "dividendPerShare": "mock",
+    "longTermDebt": "mock",
+    "revenue": "mock",
+    "netIncome": "mock",
+    "totalAssets": "mock",
+    "totalLiabilities": "mock",
+    "shareholdersEquity": "mock",
+    "currentAssets": "mock",
+    "currentLiabilities": "mock",
+    "inventory": "mock",
+    "dcf": "missing",
+    "roic": "missing"
+  },
+  "history": [
+    {
+      "date": "2025-09-27",
+      "eps": 7.46,
+      "roe": 171.42,
+      "revenue": 416161,
+      "netIncome": 112010,
+      "dividendPerShare": 1.02,
+      "bookValuePerShare": 4.99
+    },
+    {
+      "date": "2024-09-28",
+      "eps": 6.08,
+      "roe": 157.41,
+      "revenue": 391035,
+      "netIncome": 93736,
+      "dividendPerShare": 0.98,
+      "bookValuePerShare": 3.77
+    },
+    {
+      "date": "2023-09-30",
+      "eps": 6.13,
+      "roe": 171.95,
+      "revenue": 383285,
+      "netIncome": 96995,
+      "dividendPerShare": null,
+      "bookValuePerShare": 4
+    },
+    {
+      "date": "2022-09-24",
+      "eps": 6.11,
+      "roe": 175.46,
+      "revenue": 394328,
+      "netIncome": 99803,
+      "dividendPerShare": null,
+      "bookValuePerShare": 3.18
+    },
+    {
+      "date": "2021-09-25",
+      "eps": 5.61,
+      "roe": 147.44,
+      "revenue": 365817,
+      "netIncome": 94680,
+      "dividendPerShare": null,
+      "bookValuePerShare": 3.84
+    },
+    {
+      "date": "2020-09-26",
+      "eps": 3.28,
+      "roe": 73.69,
+      "revenue": 274515,
+      "netIncome": 57411,
+      "dividendPerShare": null,
+      "bookValuePerShare": 3.85
+    },
+    {
+      "date": "2019-09-28",
+      "eps": 2.97,
+      "roe": 55.92,
+      "revenue": 260174,
+      "netIncome": 55256,
+      "dividendPerShare": null,
+      "bookValuePerShare": 5.09
+    },
+    {
+      "date": "2018-09-29",
+      "eps": 2.98,
+      "roe": 49.36,
+      "revenue": 265595,
+      "netIncome": 59531,
+      "dividendPerShare": null,
+      "bookValuePerShare": 5.63
+    },
+    {
+      "date": "2017-09-30",
+      "eps": 2.3025,
+      "roe": 36.87,
+      "revenue": 229234,
+      "netIncome": 48351,
+      "dividendPerShare": null,
+      "bookValuePerShare": 6.54
+    },
+    {
+      "date": "2016-09-24",
+      "eps": 2.0775,
+      "roe": 36.9,
+      "revenue": 215639,
+      "netIncome": 45687,
+      "dividendPerShare": null,
+      "bookValuePerShare": 6.01
+    }
+  ]
+}

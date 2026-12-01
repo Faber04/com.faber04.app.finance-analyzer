@@ -3,6 +3,7 @@ import { Card } from '@/components/common';
 import { useTranslation } from '@/i18n';
 import { CompanyFinancials, FieldProvenance } from '@/types';
 import { assessDataQuality, ANALYSIS_FIELD_LABEL_KEY } from '@/utils/data-quality';
+import { isMockProvenance } from '@/data/mock';
 import { AlertTriangle } from 'lucide-react';
 
 // Campi del pannello dati, raggruppati per sezione (PR7: tabella editabile inline)
@@ -90,6 +91,12 @@ export const FinancialsPanel: React.FC<FinancialsPanelProps> = ({ value, onChang
   return (
     <Card title={t('analyze.dataPanelTitle')} subtitle={t('analyze.dataPanelSubtitle')}>
       <div className="space-y-5">
+        {/* PR14: badge "dati demo" quando il pannello mostra un dataset mock pre-scaricato */}
+        {isMockProvenance(provenance) && (
+          <span className="inline-flex w-fit items-center rounded-full bg-brand-teal/15 px-2.5 py-1 text-xs font-semibold text-primary-700 dark:bg-brand-teal/25 dark:text-brand-teal">
+            {t('mock.badge')}
+          </span>
+        )}
         {/* PR13: riepilogo dati mancanti/sospetti (visibile solo con provenance, es. dati FMP) */}
         {(quality.missingCount > 0 || quality.zeroSuspect.length > 0) && (
           <div

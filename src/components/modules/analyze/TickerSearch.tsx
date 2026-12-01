@@ -5,12 +5,14 @@ import { getCompanyFinancials } from '@/services';
 import { useAppStore } from '@/store';
 import { useTranslation } from '@/i18n';
 import { CompanyFinancials, FieldProvenance, HistoricalMetrics } from '@/types';
+import { getMockData, isMockProvenance } from '@/data/mock';
 import { toFullFinancials } from './toFullFinancials';
 
 interface TickerSearchProps {
   // PR7: l'hero CARICA i dati nel pannello (bozza editabile), non analizza
   // PR10: fromCache=true quando i dati arrivano dallo storico locale (nessuna chiamata API)
-  onDataLoaded: (data: CompanyFinancials, history: HistoricalMetrics[], provenance: FieldProvenance, fromCache?: boolean) => void;
+  // PR14: fetchedAtOverride preserva la data dello scarico quando si usa un dato mock
+  onDataLoaded: (data: CompanyFinancials, history: HistoricalMetrics[], provenance: FieldProvenance, fromCache?: boolean, fetchedAt?: string) => void;
   onSearchingChange?: (searching: boolean) => void;
 }
 
@@ -26,9 +28,11 @@ export const TickerSearch: React.FC<TickerSearchProps> = ({ onDataLoaded, onSear
     if (!clean || isLoading) return;
 
     // PR10: cache — se il ticket è già in storico, carica da locale SENZA chiamata API
-    // (la voce non scade; l'unico modo per aggiornarla è il refresh dallo storico, PR11)
+    // (la voce non scade; l'unico modo per aggiornarla è il refresh dallo storico, PR11).
+    // PR14: una voce mock in cache NON blocca la chiamata API — si prova prima il dato
+    // fresco; il mock resta il fallback se la chiamata fallisce.
     const cached = useAppStore.getState().searchHistory.find((e) => e.symbol === clean);
-    if (cached) {
+    if (cached && !isMockProvenance(cached.provenance)) {
       useAppStore.getState().touchSearchHistory(clean); // aggiorna solo lastViewedAt
       onDataLoaded(cached.financials, cached.history ?? [], cached.provenance ?? {}, true);
       return;
@@ -41,7 +45,14 @@ export const TickerSearch: React.FC<TickerSearchProps> = ({ onDataLoaded, onSear
       const result = await getCompanyFinancials(clean);
       onDataLoaded(toFullFinancials(result.financials), result.history, result.provenance, false);
     } catch (err) {
-      setError({ message: translateError(t, err, clean) });
+      // PR14: fallback mock — se il simbolo è nel set mock (AAPL, GOOGL, META, NVDA)
+      // si servono i dati demo pre-scaricati invece dell'errore
+      const mock = cached ?? getMockData(clean);
+      if (mock) {
+        onDataLoaded(mock.financials, mock.history ?? [], mock.provenance ?? {}, Boolean(cached), mock.fetchedAt);
+      } else {
+        setError({ message: translateError(t, err, clean) });
+      }
     } finally {
       setIsLoading(false);
       onSearchingChange?.(false);

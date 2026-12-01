@@ -2,6 +2,7 @@ import React from 'react';
 import { useTranslation } from '@/i18n';
 import { SearchHistoryEntry } from '@/types';
 import { formatRelativeTime } from '@/utils/relative-time';
+import { isMockProvenance } from '@/data/mock';
 import { scoreBadgeClass } from './score-badge';
 
 interface HistoryRowProps {
@@ -59,6 +60,12 @@ export const HistoryRow: React.FC<HistoryRowProps> = ({
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
           <span className="font-bold text-gray-900 dark:text-gray-100">{entry.symbol}</span>
+          {/* PR14: badge "dati demo" sulle voci seedate dai dataset mock */}
+          {isMockProvenance(entry.provenance) && (
+            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-brand-teal/15 text-primary-700 dark:bg-brand-teal/25 dark:text-brand-teal">
+              {t('mock.badge')}
+            </span>
+          )}
           {entry.analysis && (
             <span
               className={`text-xs font-bold px-2 py-0.5 rounded-full ${scoreBadgeClass(entry.analysis.score.overallScore)}`}
