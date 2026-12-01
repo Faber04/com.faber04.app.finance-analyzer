@@ -44,16 +44,30 @@ const emptyForm: FormState = {
 
 interface AddPositionFormProps {
   onSuccess?: () => void;
+  // Modalità controlled: se `isOpen` è passato, il componente NON renderizza il
+  // pulsante (la pagina lo mette nel header a destra del titolo, come "New Entry"
+  // in Journal) e non gestisce da solo aperto/chiuso — lo comunica via onOpenChange.
+  // Il pannello aperto resta renderizzato dalla pagina sotto il titolo.
+  isOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 export const AddPositionForm: React.FC<AddPositionFormProps> = ({
   onSuccess,
+  isOpen,
+  onOpenChange,
 }) => {
   const { addPosition } = useAppStore();
   const { t } = useTranslation();
   const [form, setForm] = useState<FormState>(emptyForm);
   const [errors, setErrors] = useState<Partial<FormState>>({});
-  const [isOpen, setIsOpen] = useState(false);
+  const controlled = isOpen !== undefined;
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlled ? isOpen : internalOpen;
+  const setOpen = (value: boolean) => {
+    if (!controlled) setInternalOpen(value);
+    onOpenChange?.(value);
+  };
 
   const handleChange =
     (field: keyof FormState) =>
@@ -107,20 +121,23 @@ export const AddPositionForm: React.FC<AddPositionFormProps> = ({
     addPosition(newPosition);
     setForm(emptyForm);
     setErrors({});
-    setIsOpen(false);
+    setOpen(false);
     onSuccess?.();
   };
 
   const handleCancel = () => {
     setForm(emptyForm);
     setErrors({});
-    setIsOpen(false);
+    setOpen(false);
   };
 
-  if (!isOpen) {
+  if (!open) {
+    // In modalità controlled il pulsante vive nel header della pagina (a destra
+    // del titolo): qui non si renderizza nulla
+    if (controlled) return null;
     return (
       <Button
-        onClick={() => setIsOpen(true)}
+        onClick={() => setOpen(true)}
         icon={<PlusCircle size={18} />}
         iconOnlyOnMobile
       >
