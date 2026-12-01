@@ -406,4 +406,8 @@ export const it: Dictionary = {
   'dataQuality.optionalSummary': 'Dati opzionali mancanti (ratio/criteri relativi in N/A): {fields}',
   'dataQuality.bannerText': 'Mancano {count} dati necessari all\'analisi quantitativa ({fields}). I criteri relativi saranno N/A.',
   'dataQuality.missingInVerdict': 'Campi mancanti: {fields}',
+
+  // Dati mock predefiniti (PR14) — dataset bundled per AAPL, GOOGL, META, NVDA
+  'mock.badge': 'Dati demo',
+  'mock.banner': 'Dati demo scaricati il {date}, serviti perché l\'API non è raggiungibile o il simbolo è nel set demo. Rilancia la ricerca con l\'API attiva (o usa "Aggiorna" nello storico) per dati aggiornati.',
 };

@@ -12,6 +12,7 @@ import {
   SearchHistoryEntry
 } from '@/types';
 import { calculateFinancialRatios, analyzeValueInvesting } from '@/utils/financial-calculations';
+import { MOCK_SYMBOLS, getMockData } from '@/data/mock';
 
 // localStorage versionata fa:v1:* — migrazione best-effort dalla chiave legacy
 const STORAGE_KEY = 'fa:v1:app';
@@ -59,6 +60,8 @@ interface AppStore extends AppState {
   touchSearchHistory: (symbol: string) => void; // aggiorna solo lastViewedAt (cache hit)
   saveSearchAnalysis: () => void; // salva ratios+score correnti nella voce dello storico del simbolo corrente
   setAnalyzeDraft: (draft: AnalyzeDraft | null) => void;
+  // PR14: seed idempotente dello storico con i dati mock predefiniti (AAPL, GOOGL, META, NVDA)
+  seedMockHistory: () => void;
 }
 
 export const useAppStore = create<AppStore>()(
@@ -72,6 +75,7 @@ export const useAppStore = create<AppStore>()(
       currentHistory: null,
       searchHistory: [],
       analyzeDraft: null,
+      deletedMockSymbols: [],
       portfolio: {
         positions: [],
         totalValue: 0,
@@ -194,6 +198,11 @@ export const useAppStore = create<AppStore>()(
         const sym = symbol.toUpperCase();
         set((state) => ({
           searchHistory: state.searchHistory.filter((e) => e.symbol !== sym),
+          // PR14: se l'utente elimina una voce mock, il seed all'avvio non la reinserisce
+          deletedMockSymbols:
+            MOCK_SYMBOLS.includes(sym) && !state.deletedMockSymbols.includes(sym)
+              ? [...state.deletedMockSymbols, sym]
+              : state.deletedMockSymbols,
         }));
       },
 
@@ -223,6 +232,34 @@ export const useAppStore = create<AppStore>()(
       },
 
       setAnalyzeDraft: (draft) => set({ analyzeDraft: draft }),
+
+      // PR14: seed idempotente — inserisce le voci mock mancanti (mai sovrascrive
+      // voci esistenti, mai reinserisce simboli eliminati dall'utente)
+      seedMockHistory: () => {
+        const { searchHistory, deletedMockSymbols } = get();
+        const existing = new Set(searchHistory.map((e) => e.symbol));
+        const seeds: SearchHistoryEntry[] = [];
+        for (const sym of MOCK_SYMBOLS) {
+          if (existing.has(sym) || deletedMockSymbols.includes(sym)) continue;
+          const m = getMockData(sym);
+          if (!m) continue;
+          seeds.push({
+            symbol: m.symbol,
+            companyName: m.financials.companyName,
+            sector: m.financials.sector,
+            searchedAt: m.fetchedAt,
+            lastViewedAt: m.fetchedAt,
+            fetchedAt: m.fetchedAt,
+            financials: m.financials,
+            history: m.history,
+            provenance: m.provenance,
+            analysis: null,
+          });
+        }
+        if (seeds.length > 0) {
+          set((state) => ({ searchHistory: [...seeds, ...state.searchHistory] }));
+        }
+      },
     }),
     {
       name: STORAGE_KEY,
@@ -238,6 +275,7 @@ export const useAppStore = create<AppStore>()(
         portfolio: state.portfolio,
         journalEntries: state.journalEntries,
         searchHistory: state.searchHistory,
+        deletedMockSymbols: state.deletedMockSymbols, // PR14
         // analyzeDraft volutamente NON persistito: session-only (PR10)
       }),
     }

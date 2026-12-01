@@ -66,6 +66,8 @@ npm run dev
 
 **API key**: set `VITE_FMP_API_KEY` in `.env.local`, or store `FMP_API_KEY` in the browser localStorage. Data provider: [Financial Modeling Prep](https://financialmodelingprep.com).
 
+**Demo data (mock)**: the app bundles pre-downloaded datasets for **AAPL, GOOGL, META, NVDA** in `src/data/mock/*.json`. They are seeded into the search history at startup (the History tab is never empty) and served as fallback whenever an FMP call fails (offline, quota exhausted, missing key) — marked with a "Demo data" badge and provenance `mock`. To refresh them: `FMP_API_KEY=... node scripts/fetch-mock-data.mjs` (the key is never committed).
+
 Production uses HashRouter under a subfolder: `https://www.faber04.com/app/finance-analyzer/#/`, `#/portfolio`, `#/journal`.
 
 ---
@@ -101,6 +103,7 @@ src/
   hooks/                       # useModalFocus
   pages/                       # AnalyzePage (tabs Single | Compare | History), PortfolioPage, JournalPage
   i18n/                        # en/it dictionaries + parity tests
+  data/mock/                   # pre-downloaded demo datasets (AAPL, GOOGL, META, NVDA) + lookup
   services/                    # FMP API client with error taxonomy
   store.ts                     # Zustand store + versioned localStorage persistence (fa:v1:*)
   utils/                       # financial-calculations (ratios, value score), data-quality, relative-time
@@ -109,7 +112,7 @@ src/
 ## Quality
 
 ```bash
-npm test        # 94 tests: calculations, FMP client, i18n parity, data quality, search history, store migration, relative time
+npm test        # 109 tests: calculations, FMP client, i18n parity, data quality, search history, store migration, relative time, mock data (PR14)
 npm run lint    # ESLint, zero warnings
 npm run build   # production build
 ```

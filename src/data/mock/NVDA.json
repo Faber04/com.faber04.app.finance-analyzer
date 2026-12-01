@@ -1,0 +1,143 @@
+{
+  "symbol": "NVDA",
+  "fetchedAt": "2026-12-01T00:00:00.000Z",
+  "source": "mock dataset pre-scaricato (dati FY più recenti disponibili al 2026-12-01; fonte: FMP-like fundamentals + quote di mercato)",
+  "financials": {
+    "symbol": "NVDA",
+    "companyName": "NVIDIA Corporation",
+    "sector": "Technology",
+    "industry": "Semiconductors",
+    "revenue": 130497,
+    "netIncome": 72880,
+    "totalAssets": 111601,
+    "totalLiabilities": 32274,
+    "shareholdersEquity": 79327,
+    "longTermDebt": 8463,
+    "currentAssets": 80126,
+    "currentLiabilities": 18047,
+    "inventory": 10080,
+    "eps": 2.94,
+    "bookValuePerShare": 3.24088,
+    "dividendPerShare": 0.034,
+    "currentPrice": 152.001,
+    "sharesOutstanding": 24085.267,
+    "marketCap": 3660984.71,
+    "reportDate": "2025-01-26",
+    "currency": "USD"
+  },
+  "provenance": {
+    "symbol": "mock",
+    "companyName": "mock",
+    "currentPrice": "mock",
+    "currency": "mock",
+    "reportDate": "mock",
+    "sharesOutstanding": "mock",
+    "marketCap": "mock",
+    "eps": "mock",
+    "bookValuePerShare": "mock",
+    "dividendPerShare": "mock",
+    "longTermDebt": "mock",
+    "revenue": "mock",
+    "netIncome": "mock",
+    "totalAssets": "mock",
+    "totalLiabilities": "mock",
+    "shareholdersEquity": "mock",
+    "currentAssets": "mock",
+    "currentLiabilities": "mock",
+    "inventory": "mock",
+    "dcf": "missing",
+    "roic": "missing"
+  },
+  "history": [
+    {
+      "date": "2025-01-26",
+      "eps": 2.94,
+      "roe": 119.18,
+      "revenue": 130497,
+      "netIncome": 72880,
+      "dividendPerShare": 0.034,
+      "bookValuePerShare": 3.24
+    },
+    {
+      "date": "2024-01-28",
+      "eps": 1.19,
+      "roe": 91.46,
+      "revenue": 60922,
+      "netIncome": 29760,
+      "dividendPerShare": null,
+      "bookValuePerShare": 1.74
+    },
+    {
+      "date": "2023-01-29",
+      "eps": 0.17,
+      "roe": 17.93,
+      "revenue": 26974,
+      "netIncome": 4368,
+      "dividendPerShare": null,
+      "bookValuePerShare": 0.9
+    },
+    {
+      "date": "2022-01-30",
+      "eps": 0.385,
+      "roe": 44.83,
+      "revenue": 26914,
+      "netIncome": 9752,
+      "dividendPerShare": null,
+      "bookValuePerShare": 1.06
+    },
+    {
+      "date": "2021-01-31",
+      "eps": 0.173,
+      "roe": 29.78,
+      "revenue": 16675,
+      "netIncome": 4332,
+      "dividendPerShare": null,
+      "bookValuePerShare": 0.68
+    },
+    {
+      "date": "2020-01-26",
+      "eps": 0.113,
+      "roe": 25.95,
+      "revenue": 10918,
+      "netIncome": 2796,
+      "dividendPerShare": null,
+      "bookValuePerShare": 0.5
+    },
+    {
+      "date": "2019-01-27",
+      "eps": 0.16575,
+      "roe": 49.26,
+      "revenue": 11716,
+      "netIncome": 4141,
+      "dividendPerShare": null,
+      "bookValuePerShare": 0.39
+    },
+    {
+      "date": "2018-01-28",
+      "eps": 0.1205,
+      "roe": 46.05,
+      "revenue": 9714,
+      "netIncome": 3047,
+      "dividendPerShare": null,
+      "bookValuePerShare": 0.31
+    },
+    {
+      "date": "2017-01-29",
+      "eps": 0.06425,
+      "roe": 32.57,
+      "revenue": 6910,
+      "netIncome": 1666,
+      "dividendPerShare": null,
+      "bookValuePerShare": 0.25
+    },
+    {
+      "date": "2016-01-31",
+      "eps": 0.027,
+      "roe": 13.82,
+      "revenue": 5010,
+      "netIncome": 614,
+      "dividendPerShare": null,
+      "bookValuePerShare": 0.21
+    }
+  ]
+}

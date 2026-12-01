@@ -17,6 +17,7 @@ import {
 } from '@/components/modules/analyze';
 import { toFullFinancials } from '@/components/modules/analyze/toFullFinancials';
 import { getCompanyFinancials } from '@/services';
+import { getMockData, isMockProvenance } from '@/data/mock';
 import { calculateFinancialRatios, analyzeValueInvesting, DEFAULT_CRITERIA } from '@/utils/financial-calculations';
 import { assessDataQuality, ANALYSIS_FIELD_LABEL_KEY, isHistoryEntrySufficient } from '@/utils/data-quality';
 import { useTranslation } from '@/i18n';
@@ -26,7 +27,7 @@ import {
   HistoricalMetrics,
   SearchHistoryEntry,
 } from '@/types';
-import { AlertTriangle, CheckCircle2, Search, Layers, Play, RotateCcw, History, Pencil } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Search, Layers, Play, RotateCcw, History, Pencil, Info } from 'lucide-react';
 
 type AnalyzeTab = 'single' | 'compare' | 'history';
 
@@ -70,8 +71,9 @@ export const AnalyzePage: React.FC = () => {
     upsertSearchHistory,
     touchSearchHistory,
     saveSearchAnalysis,
+    searchHistory,
   } = useAppStore();
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const [tab, setTab] = useState<AnalyzeTab>('single');
   const [isSearching, setIsSearching] = useState(false);
   const [showResults, setShowResults] = useState(false);
@@ -101,6 +103,11 @@ export const AnalyzePage: React.FC = () => {
   const missingLabels = (fields: string[]) =>
     fields.map((f) => t(ANALYSIS_FIELD_LABEL_KEY[f] ?? f)).join(', ');
 
+  // PR14: banner "dati demo" quando la bozza corrente arriva da un dataset mock pre-scaricato
+  const isMockDraft = isMockProvenance(draftProvenance);
+  const mockFetchedAt =
+    searchHistory.find((e) => e.symbol === draft?.symbol)?.fetchedAt ?? draft?.reportDate;
+
   // PR13: un campo editato a mano passa a provenance 'manual' (non è più "mancante")
   const handleDraftChange = (patch: Partial<CompanyFinancials>) => {
     if (!analyzeDraft) return;
@@ -116,7 +123,8 @@ export const AnalyzePage: React.FC = () => {
     data: CompanyFinancials,
     history: HistoricalMetrics[],
     provenance: FieldProvenance,
-    fromCache = false
+    fromCache = false,
+    fetchedAtOverride?: string // PR14: preserva fetchedAt del dato mock pre-scaricato
   ) => {
     setAnalyzeDraft({ financials: data, history, provenance });
     setShowResults(false);
@@ -139,7 +147,7 @@ export const AnalyzePage: React.FC = () => {
       sector: data.sector,
       searchedAt: existing?.searchedAt ?? now,
       lastViewedAt: now,
-      fetchedAt: now,
+      fetchedAt: fetchedAtOverride ?? now,
       financials: data,
       history,
       provenance,
@@ -200,7 +208,9 @@ export const AnalyzePage: React.FC = () => {
     const settled = await Promise.allSettled(
       symbols.map((symbol) => {
         const cached = findCached(symbol);
-        if (cached && isHistoryEntrySufficient(cached)) {
+        // PR14: una voce mock in cache non basta — si prova comunque l'API per il dato
+        // fresco; il mock resta il fallback se la chiamata fallisce
+        if (cached && isHistoryEntrySufficient(cached) && !isMockProvenance(cached.provenance)) {
           return Promise.resolve({
             fromCache: true as const,
             financials: cached.financials,
@@ -209,7 +219,29 @@ export const AnalyzePage: React.FC = () => {
             cachedAnalysis: cached.analysis ?? null,
           });
         }
-        return getCompanyFinancials(symbol).then((r) => ({ fromCache: false as const, ...r }));
+        return getCompanyFinancials(symbol)
+          .then((r) => ({ fromCache: false as const, ...r }))
+          .catch((err) => {
+            // PR14: fallback mock — simbolo nel set demo (AAPL, GOOGL, META, NVDA)
+            const mock = cached ?? getMockData(symbol);
+            if (!mock) throw err;
+            if (cached) {
+              return {
+                fromCache: true as const,
+                financials: cached.financials,
+                history: cached.history,
+                provenance: cached.provenance,
+                cachedAnalysis: cached.analysis ?? null,
+              };
+            }
+            return {
+              fromCache: false as const,
+              financials: mock.financials,
+              history: mock.history ?? [],
+              provenance: mock.provenance ?? {},
+              fetchedAt: mock.fetchedAt,
+            };
+          });
       })
     );
 
@@ -241,13 +273,15 @@ export const AnalyzePage: React.FC = () => {
             analysis: prev.analysis ?? { ratios, score, analyzedAt: now },
           });
         } else {
+          // PR14: preserva fetchedAt del dato mock pre-scaricato, se presente
+          const mockFetchedAt = !src.fromCache && 'fetchedAt' in src ? src.fetchedAt : undefined;
           upsertSearchHistory({
             symbol: financials.symbol,
             companyName: financials.companyName,
             sector: financials.sector,
             searchedAt: prev?.searchedAt ?? now,
             lastViewedAt: now,
-            fetchedAt: now,
+            fetchedAt: mockFetchedAt ?? now,
             financials,
             history: src.history,
             provenance: src.provenance,
@@ -394,6 +428,21 @@ export const AnalyzePage: React.FC = () => {
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-yellow-700 dark:text-brand-amber" />
               <p className="text-yellow-800 dark:text-brand-amber">
                 {t('dataQuality.bannerText', { count: quality.missingCount, fields: missingLabels(quality.missing) })}
+              </p>
+            </div>
+          )}
+
+          {/* PR14: banner informativo (non bloccante) quando i dati mostrati sono demo pre-scaricati */}
+          {isMockDraft && (
+            <div
+              className="flex items-start gap-2 rounded-lg border border-brand-teal/50 bg-brand-teal/10 px-4 py-3 text-sm dark:bg-brand-teal/20"
+              role="status"
+            >
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary-600 dark:text-brand-teal" />
+              <p className="text-primary-800 dark:text-brand-teal">
+                {t('mock.banner', {
+                  date: mockFetchedAt ? new Date(mockFetchedAt).toLocaleDateString(locale) : '—',
+                })}
               </p>
             </div>
           )}
