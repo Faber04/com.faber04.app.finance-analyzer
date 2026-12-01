@@ -202,6 +202,8 @@ export interface AppState {
   analyzeDraft: AnalyzeDraft | null;
   // PR14: simboli mock (AAPL, GOOGL, META, NVDA) eliminati dall'utente — il seed all'avvio non li reinserisce
   deletedMockSymbols: string[];
+  // PR15: id delle voci demo di Portfolio/Journal eliminate dall'utente — il seed non le reinserisce
+  deletedDemoIds: string[];
 
   // Portfolio
   portfolio: Portfolio;

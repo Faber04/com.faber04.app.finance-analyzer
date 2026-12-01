@@ -13,10 +13,12 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
   </React.StrictMode>,
 );
 
-// PR14: seed dello storico con i dati mock predefiniti (AAPL, GOOGL, META, NVDA) —
-// idempotente: inserisce solo le voci mancanti, così lo Storico non è mai vuoto.
+// PR14/PR15: seed dei dati demo all'avvio — storico ricerche con i mock (AAPL, GOOGL,
+// META, NVDA) + valori demo in Portfolio e Journal. Idempotente: inserisce solo le
+// voci mancanti (mai sovrascrive, mai reinserisce ciò che l'utente ha eliminato).
 // L'hydration di zustand/persist da localStorage è sincrona, quindi getState() è già popolato.
 useAppStore.getState().seedMockHistory();
+useAppStore.getState().seedDemoData();
 
 // PR16: registrazione del service worker (solo build di produzione) — webapp offline/installabile
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

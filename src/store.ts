@@ -13,6 +13,7 @@ import {
 } from '@/types';
 import { calculateFinancialRatios, analyzeValueInvesting } from '@/utils/financial-calculations';
 import { MOCK_SYMBOLS, getMockData } from '@/data/mock';
+import { DEMO_JOURNAL_ENTRIES, DEMO_POSITIONS, isDemoId } from '@/data/demo';
 
 // localStorage versionata fa:v1:* — migrazione best-effort dalla chiave legacy
 const STORAGE_KEY = 'fa:v1:app';
@@ -62,6 +63,8 @@ interface AppStore extends AppState {
   setAnalyzeDraft: (draft: AnalyzeDraft | null) => void;
   // PR14: seed idempotente dello storico con i dati mock predefiniti (AAPL, GOOGL, META, NVDA)
   seedMockHistory: () => void;
+  // PR15: seed idempotente di valori demo in Portfolio e Journal
+  seedDemoData: () => void;
 }
 
 export const useAppStore = create<AppStore>()(
@@ -76,6 +79,7 @@ export const useAppStore = create<AppStore>()(
       searchHistory: [],
       analyzeDraft: null,
       deletedMockSymbols: [],
+      deletedDemoIds: [],
       portfolio: {
         positions: [],
         totalValue: 0,
@@ -142,6 +146,11 @@ export const useAppStore = create<AppStore>()(
           const positions = state.portfolio.positions.filter((pos) => pos.id !== id);
           return {
             portfolio: calculatePortfolioTotals(positions),
+            // PR15: se l'utente elimina una posizione demo, il seed non la reinserisce
+            deletedDemoIds:
+              isDemoId(id) && !state.deletedDemoIds.includes(id)
+                ? [...state.deletedDemoIds, id]
+                : state.deletedDemoIds,
           };
         });
       },
@@ -176,6 +185,11 @@ export const useAppStore = create<AppStore>()(
       removeJournalEntry: (id) => {
         set((state) => ({
           journalEntries: state.journalEntries.filter((entry) => entry.id !== id),
+          // PR15: se l'utente elimina una voce journal demo, il seed non la reinserisce
+          deletedDemoIds:
+            isDemoId(id) && !state.deletedDemoIds.includes(id)
+              ? [...state.deletedDemoIds, id]
+              : state.deletedDemoIds,
         }));
       },
 
@@ -260,6 +274,36 @@ export const useAppStore = create<AppStore>()(
           set((state) => ({ searchHistory: [...seeds, ...state.searchHistory] }));
         }
       },
+
+      // PR15: seed idempotente di valori demo in Portfolio e Journal — inserisce solo
+      // le voci con id demo mancanti e non eliminate dall'utente; non tocca mai le
+      // voci reali. Il currentPrice delle posizioni demo viene dai dati mock (PR14).
+      seedDemoData: () => {
+        const state = get();
+        const deleted = new Set(state.deletedDemoIds);
+
+        const posIds = new Set(state.portfolio.positions.map((p) => p.id));
+        const newPositions: PortfolioPosition[] = DEMO_POSITIONS.filter(
+          (d) => !posIds.has(d.id) && !deleted.has(d.id)
+        ).map((d) => {
+          const { id, symbol, fallbackPrice, ...rest } = d;
+          const currentPrice = getMockData(symbol)?.financials.currentPrice ?? fallbackPrice;
+          return { id, symbol, ...rest, currentPrice };
+        });
+
+        const entryIds = new Set(state.journalEntries.map((e) => e.id));
+        const newEntries = DEMO_JOURNAL_ENTRIES.filter(
+          (d) => !entryIds.has(d.id) && !deleted.has(d.id)
+        );
+
+        if (newPositions.length === 0 && newEntries.length === 0) return;
+        set((s) => ({
+          portfolio: newPositions.length
+            ? calculatePortfolioTotals([...s.portfolio.positions, ...newPositions])
+            : s.portfolio,
+          journalEntries: newEntries.length ? [...newEntries, ...s.journalEntries] : s.journalEntries,
+        }));
+      },
     }),
     {
       name: STORAGE_KEY,
@@ -276,6 +320,7 @@ export const useAppStore = create<AppStore>()(
         journalEntries: state.journalEntries,
         searchHistory: state.searchHistory,
         deletedMockSymbols: state.deletedMockSymbols, // PR14
+        deletedDemoIds: state.deletedDemoIds, // PR15
         // analyzeDraft volutamente NON persistito: session-only (PR10)
       }),
     }
