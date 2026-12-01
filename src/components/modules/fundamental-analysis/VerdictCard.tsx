@@ -40,11 +40,14 @@ export const VerdictCard: React.FC<VerdictCardProps> = ({ score, history, report
   const scoreFill = getScoreFill(score.overallScore);
 
   const getRecommendationBadge = (rec: ValueInvestingScore['recommendation']) => {
+    // Contrasto dark: ogni badge ha il suo dark:text-* — senza, in dark resta
+    // text-yellow-800/text-danger-800 scuro sopra bg scuro (illeggibile).
+    // bg-success-100/bg-danger-100 non esistono nella palette custom → bg-*-50.
     const badges = {
-      'strong-buy': 'bg-success-100 dark:bg-success-500/20 text-success-800 dark:text-success-300 border-success-300 dark:border-success-700',
-      'buy': 'bg-primary-100 text-primary-800 border-primary-300 dark:border-primary-700',
-      'hold': 'bg-yellow-100 dark:bg-brand-amber/20 text-yellow-800 border-yellow-300 dark:border-brand-amber/50',
-      'avoid': 'bg-danger-100 dark:bg-danger-500/20 text-danger-800 dark:text-danger-300 border-danger-300 dark:border-danger-700',
+      'strong-buy': 'bg-success-50 dark:bg-success-500/20 text-success-800 dark:text-success-300 border-success-300 dark:border-success-700',
+      'buy': 'bg-primary-100 dark:bg-primary-900/60 text-primary-800 dark:text-primary-300 border-primary-300 dark:border-primary-700',
+      'hold': 'bg-yellow-100 dark:bg-brand-amber/20 text-yellow-800 dark:text-brand-amber border-yellow-300 dark:border-brand-amber/50',
+      'avoid': 'bg-danger-50 dark:bg-danger-500/20 text-danger-800 dark:text-danger-300 border-danger-300 dark:border-danger-700',
     };
 
     const labelKeys = {
@@ -147,7 +150,7 @@ export const VerdictCard: React.FC<VerdictCardProps> = ({ score, history, report
                 {t('score.asOf', { date: new Date(reportDate).toLocaleDateString(locale) })}
               </span>
               {isStale && (
-                <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-brand-amber/20 dark:bg-brand-amber/30 text-yellow-800 border border-brand-amber dark:border-brand-amber/60">
+                <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-brand-amber/20 dark:bg-brand-amber/30 text-yellow-800 dark:text-brand-amber border border-brand-amber dark:border-brand-amber/60">
                   <AlertTriangle className="w-3.5 h-3.5" />
                   {t('score.staleWarning')}
                 </span>
