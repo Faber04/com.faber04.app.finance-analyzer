@@ -5,5 +5,6 @@ export { Select } from './Select';
 export { EmptyState } from './EmptyState';
 export { ErrorState } from './ErrorState';
 export { ConfirmDialog } from './ConfirmDialog';
+export { Modal } from './Modal';
 export { Skeleton, SkeletonCard } from './Skeleton';
 export { errorToKey, translateError } from './error-utils';

@@ -300,6 +300,7 @@ export const en: Dictionary = {
   'journal.cardEdit': 'Edit',
   'journal.cardDelete': 'Delete',
   'journal.cardDeleteConfirm': 'Are you sure you want to delete this note for {symbol}?',
+  'journal.deleteTitle': 'Delete this entry?',
 
 
   // Charts

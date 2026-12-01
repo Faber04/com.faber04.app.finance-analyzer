@@ -147,7 +147,9 @@ export const FinancialsPanel: React.FC<FinancialsPanelProps> = ({ value, onChang
                           isMissing ? 'bg-brand-amber/10 dark:bg-brand-amber/10' : ''
                         }`}
                       >
-                        <td className="py-1.5 pr-4 text-gray-700 dark:text-gray-300 whitespace-nowrap">
+                        {/* label a capo (wrap) dentro la colonna: mai nowrap, altrimenti il testo
+                            sfora la cella e finisce sotto il campo input */}
+                        <td className="py-1.5 pr-4 text-gray-700 dark:text-gray-300 break-words align-top">
                           {t(field.labelKey)}
                           {/* BACKLOG Step 2: badge sotto il parametro SOLO su mobile (block <sm, inline ≥sm)
                               → si guadagna spazio orizzontale per la colonna input (es. Report Date rientra nella viewport) */}
@@ -167,14 +169,16 @@ export const FinancialsPanel: React.FC<FinancialsPanelProps> = ({ value, onChang
                             </span>
                           )}
                         </td>
-                        <td className="py-1.5 pr-4 w-full">
+                        {/* cella valore con min-w-0: l'input (anche type=date, es. Data Report)
+                            non può allargare la colonna né uscire dal contenitore */}
+                        <td className="py-1.5 pr-4 min-w-0">
                           <input
                             type={field.type}
                             aria-label={t(field.labelKey)}
                             step={field.type === 'number' ? '0.01' : undefined}
                             value={(value[field.name] as string | number | undefined) ?? ''}
                             onChange={(e) => handleChange(field.name, e.target.value, field.type)}
-                            className={`w-full min-w-0 px-2 py-1 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 ${
+                            className={`w-full min-w-0 max-w-full px-2 py-1 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 ${
                               isMissing
                                 ? 'border-brand-amber bg-brand-amber/5 dark:border-brand-amber/70'
                                 : 'border-gray-500 dark:border-gray-500'

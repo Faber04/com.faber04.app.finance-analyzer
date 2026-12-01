@@ -27,8 +27,9 @@ export const CriteriaPanel: React.FC<CriteriaPanelProps> = ({ value }) => {
           <tbody>
             {value.map((c) => (
               <tr key={c.id} className="border-b border-gray-100 dark:border-gray-800">
-                <td className="py-1.5 pr-4 text-gray-700 dark:text-gray-300 whitespace-nowrap">{t(c.nameKey)}</td>
-                <td className="py-1.5 pr-4 text-gray-600 dark:text-gray-400">
+                {/* testo a capo dentro la colonna (mai nowrap): Campo non sfora su Soglia */}
+                <td className="py-1.5 pr-4 text-gray-700 dark:text-gray-300 break-words align-top">{t(c.nameKey)}</td>
+                <td className="py-1.5 pr-4 text-gray-600 dark:text-gray-400 break-words">
                   {c.threshold !== null
                     ? `${DIRECTION_SYMBOL[c.direction]} ${c.threshold}${c.unit === '%' ? '%' : ''}`
                     : c.id === 'graham'
@@ -37,7 +38,7 @@ export const CriteriaPanel: React.FC<CriteriaPanelProps> = ({ value }) => {
                         ? 'prezzo < ⅔·NCAV/share'
                         : 'prezzo < 70% DCF'}
                 </td>
-                <td className="py-1.5 pr-4 text-gray-600 dark:text-gray-400">{c.weight}</td>
+                <td className="py-1.5 pr-4 text-gray-600 dark:text-gray-400 break-words">{c.weight}</td>
               </tr>
             ))}
           </tbody>

@@ -44,10 +44,10 @@ export const JournalEntryCard: React.FC<JournalEntryCardProps> = ({
     }
   };
 
+  // La conferma eliminazione è la modale dedicata (ConfirmDialog in JournalList),
+  // niente window.confirm — qui ci limitiamo a chiedere l'eliminazione
   const handleDelete = () => {
-    if (window.confirm(t('journal.cardDeleteConfirm', { symbol: entry.symbol }))) {
-      onDelete(entry.id);
-    }
+    onDelete(entry.id);
   };
 
   return (

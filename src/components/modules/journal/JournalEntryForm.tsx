@@ -8,12 +8,19 @@ interface JournalEntryFormProps {
   initialData?: JournalEntry;
   onSubmit: (data: Omit<JournalEntry, 'id'>) => void;
   onCancel: () => void;
+  // embedded: dentro una modale (Modal comune) — niente Card né azioni proprie:
+  // il titolo è l'header della modale e i pulsanti sono il footer ancorato in basso.
+  // formId: id del <form> per collegare il pulsante submit del footer (attributo form).
+  embedded?: boolean;
+  formId?: string;
 }
 
 export const JournalEntryForm: React.FC<JournalEntryFormProps> = ({
   initialData,
   onSubmit,
-  onCancel
+  onCancel,
+  embedded = false,
+  formId
 }) => {
   const { t } = useTranslation();
   const [formData, setFormData] = useState<Partial<JournalEntry>>({
@@ -82,9 +89,8 @@ export const JournalEntryForm: React.FC<JournalEntryFormProps> = ({
 
   const isTrade = formData.type === 'buy' || formData.type === 'sell';
 
-  return (
-    <Card title={initialData ? t('journal.editTitle') : t('journal.newTitle')}>
-      <form onSubmit={handleSubmit} className="space-y-6">
+  const form = (
+      <form id={formId} onSubmit={handleSubmit} className="space-y-6">
         {/* riga 1: Simbolo e Nome */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Input
@@ -227,28 +233,34 @@ export const JournalEntryForm: React.FC<JournalEntryFormProps> = ({
               </div>
         </div>
 
-        {/* Azioni */}
-        <div className="flex justify-end gap-3 pt-4 border-t border-gray-100 dark:border-gray-800">
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={onCancel}
-            icon={<X className="w-4 h-4" />}
-            iconOnlyOnMobile
-          >
-            {t('journal.cancel')}
-          </Button>
-          <Button
-            type="submit"
-            variant="primary"
-            icon={<Check className="w-4 h-4" />}
-            iconOnlyOnMobile
-            aria-label={initialData ? t('journal.saveEdit') : t('journal.saveNew')}
-          >
-            {initialData ? t('journal.saveEdit') : t('journal.saveNew')}
-          </Button>
-        </div>
+        {/* Azioni: solo quando il form non è embedded in una modale (il footer della
+            Modal fornisce i pulsanti ancorati in basso) */}
+        {!embedded && (
+          <div className="flex justify-end gap-3 pt-4 border-t border-gray-100 dark:border-gray-800">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={onCancel}
+              icon={<X className="w-4 h-4" />}
+              iconOnlyOnMobile
+            >
+              {t('journal.cancel')}
+            </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              icon={<Check className="w-4 h-4" />}
+              iconOnlyOnMobile
+              aria-label={initialData ? t('journal.saveEdit') : t('journal.saveNew')}
+            >
+              {initialData ? t('journal.saveEdit') : t('journal.saveNew')}
+            </Button>
+          </div>
+        )}
       </form>
-    </Card>
   );
+
+  if (embedded) return form;
+
+  return <Card title={initialData ? t('journal.editTitle') : t('journal.newTitle')}>{form}</Card>;
 };

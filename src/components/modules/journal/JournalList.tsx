@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useAppStore } from '@/store';
 import { useTranslation } from '@/i18n';
-import { EmptyState, Button } from '@/components/common';
+import { EmptyState, Button, ConfirmDialog } from '@/components/common';
 import { JournalEntryCard } from './JournalEntryCard';
 import { JournalFilters } from './JournalFilters';
 import { EditJournalModal } from './EditJournalModal';
@@ -23,6 +23,8 @@ export const JournalList: React.FC<JournalListProps> = ({ onAddEntry }) => {
   
   // Edit modal state
   const [editingEntry, setEditingEntry] = useState<JournalEntry | null>(null);
+  // Modale custom di conferma eliminazione (niente window.confirm)
+  const [entryToDelete, setEntryToDelete] = useState<JournalEntry | null>(null);
 
   // Filtriamo le entries memoizzate
   const filteredEntries = useMemo(() => {
@@ -95,7 +97,7 @@ export const JournalList: React.FC<JournalListProps> = ({ onAddEntry }) => {
               key={entry.id}
               entry={entry}
               onEdit={setEditingEntry}
-              onDelete={removeJournalEntry}
+              onDelete={(id) => setEntryToDelete(journalEntries.find((e) => e.id === id) ?? null)}
             />
           ))}
         </div>
@@ -108,6 +110,21 @@ export const JournalList: React.FC<JournalListProps> = ({ onAddEntry }) => {
           onClose={() => setEditingEntry(null)}
           onSubmit={updateJournalEntry}
         />
+
+      {/* Conferma eliminazione (modale custom dedicata, niente window.confirm) */}
+      {entryToDelete && (
+        <ConfirmDialog
+          title={t('journal.deleteTitle')}
+          message={t('journal.cardDeleteConfirm', { symbol: entryToDelete.symbol })}
+          confirmLabel={t('common.delete')}
+          cancelLabel={t('journal.cancel')}
+          onConfirm={() => {
+            removeJournalEntry(entryToDelete.id);
+            setEntryToDelete(null);
+          }}
+          onCancel={() => setEntryToDelete(null)}
+        />
+      )}
     </div>
   );
 };
