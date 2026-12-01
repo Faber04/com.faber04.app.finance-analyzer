@@ -9,7 +9,7 @@ Analyze companies with Graham & Buffett's value investing principles — from ra
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.1.2-0ea5e9" alt="version">
+  <img src="https://img.shields.io/badge/version-1.1.3-0ea5e9" alt="version">
   <img src="https://img.shields.io/badge/tests-94_passing-22c55e" alt="tests">
   <img src="https://img.shields.io/badge/license-MIT-fbbf24" alt="license">
   <img src="https://img.shields.io/badge/EN_%2F_IT-i18n-8b5cf6" alt="i18n">
