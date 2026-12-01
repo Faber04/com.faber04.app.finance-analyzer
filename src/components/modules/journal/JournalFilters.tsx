@@ -1,18 +1,11 @@
+import type { IJournalFiltersProps } from '@/types';
 import React from 'react';
 import { Card, Input, Select } from '@/components/common';
 import { useTranslation } from '@/i18n';
 import { Search } from 'lucide-react';
 
-interface JournalFiltersProps {
-  searchTerm: string;
-  onSearchChange: (value: string) => void;
-  typeFilter: string;
-  onTypeFilterChange: (value: string) => void;
-  tagFilter: string;
-  onTagFilterChange: (value: string) => void;
-}
 
-export const JournalFilters: React.FC<JournalFiltersProps> = ({
+export const JournalFilters: React.FC<IJournalFiltersProps> = ({
   searchTerm,
   onSearchChange,
   typeFilter,

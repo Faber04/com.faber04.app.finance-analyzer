@@ -6,9 +6,9 @@ import {
   calculateHistoricalTrend,
   formatCurrency,
 } from '@/utils/financial-calculations';
-import { CompanyFinancials, HistoricalMetrics } from '@/types';
+import { ICompanyFinancials, IHistoricalMetrics } from '@/types';
 
-const baseFinancials: CompanyFinancials = {
+const baseFinancials: ICompanyFinancials = {
   symbol: 'TEST',
   companyName: 'Test Corp',
   revenue: 1000,
@@ -105,7 +105,7 @@ describe('analyzeValueInvesting — Value Score v2', () => {
 
   it('gli N/A sono esclusi dal totale dello score', () => {
     // equity 0 → D/E N/A (peso 10 escluso); dcf mancante → margin of safety N/A (peso 10 escluso)
-    const data: CompanyFinancials = {
+    const data: ICompanyFinancials = {
       ...baseFinancials,
       shareholdersEquity: 0,
       dcf: undefined,
@@ -121,7 +121,7 @@ describe('analyzeValueInvesting — Value Score v2', () => {
   });
 
   it('score 100 quando tutti i criteri applicabili passano', () => {
-    const data: CompanyFinancials = {
+    const data: ICompanyFinancials = {
       ...baseFinancials,
       currentPrice: 10, // sotto tutte le soglie
       marketCap: 200,
@@ -145,7 +145,7 @@ describe('analyzeValueInvesting — Value Score v2', () => {
   });
 
   it('score 0 quando tutti i criteri applicabili falliscono', () => {
-    const data: CompanyFinancials = {
+    const data: ICompanyFinancials = {
       ...baseFinancials,
       eps: -1, // EPS fail, P/E na
       currentPrice: 1000,
@@ -190,7 +190,7 @@ describe('analyzeValueInvesting — Value Score v2', () => {
     const r = analyzeValueInvesting(baseFinancials, calculateFinancialRatios(baseFinancials));
     expect(r.criteria.find(c => c.name === 'criteria.ncav')?.status).toBe('fail');
 
-    const deepNetNet: CompanyFinancials = {
+    const deepNetNet: ICompanyFinancials = {
       ...baseFinancials,
       currentAssets: 1000,
       totalLiabilities: 200,
@@ -226,7 +226,7 @@ describe('analyzeValueInvesting — Value Score v2', () => {
   });
 
   it('ROE costante 10y: pass/fail/na secondo lo storico', () => {
-    const hist10ok: HistoricalMetrics[] = Array.from({ length: 10 }, (_, i) => ({
+    const hist10ok: IHistoricalMetrics[] = Array.from({ length: 10 }, (_, i) => ({
       date: `${2016 + i}-12-31`,
       eps: 1,
       roe: 12,
@@ -255,7 +255,7 @@ describe('analyzeValueInvesting — Value Score v2', () => {
 
 describe('calculateHistoricalTrend', () => {
   it('calcola EPS CAGR e ROE per anno', () => {
-    const history: HistoricalMetrics[] = [
+    const history: IHistoricalMetrics[] = [
       { date: '2024-12-31', eps: 2, roe: 15, revenue: 100, netIncome: 10, dividendPerShare: 0.5, bookValuePerShare: 8 },
       { date: '2026-12-31', eps: 4, roe: 18, revenue: 120, netIncome: 12, dividendPerShare: 0.6, bookValuePerShare: 9 },
     ];
@@ -270,7 +270,7 @@ describe('calculateHistoricalTrend', () => {
   });
 
   it('roeConsistent10y true solo se ≥ 10% in ognuno degli ultimi 10 anni', () => {
-    const ok: HistoricalMetrics[] = Array.from({ length: 10 }, (_, i) => ({
+    const ok: IHistoricalMetrics[] = Array.from({ length: 10 }, (_, i) => ({
       date: `${2016 + i}-12-31`,
       eps: 1,
       roe: 10,
@@ -307,7 +307,7 @@ describe('formatCurrency — valuta dichiarata', () => {
 });
 
 describe('analyzeValueInvesting — criteri custom (PR7)', () => {
-  const base: CompanyFinancials = {
+  const base: ICompanyFinancials = {
     symbol: 'TEST', companyName: 'Test Co', revenue: 100, netIncome: 10,
     totalAssets: 100, totalLiabilities: 40, shareholdersEquity: 60, longTermDebt: 10,
     currentAssets: 50, currentLiabilities: 20, inventory: 10, eps: 2, bookValuePerShare: 6,
@@ -337,7 +337,7 @@ describe('analyzeValueInvesting — criteri custom (PR7)', () => {
   });
 
   it('la soglia ROE 10y passa a calculateHistoricalTrend (minRoe custom)', () => {
-    const history: HistoricalMetrics[] = Array.from({ length: 10 }, (_, i) => ({
+    const history: IHistoricalMetrics[] = Array.from({ length: 10 }, (_, i) => ({
       date: `${2015 + i}-12-31`, eps: 1, roe: 12, revenue: 1, netIncome: 1, dividendPerShare: 0, bookValuePerShare: 1,
     }));
     const def = analyzeValueInvesting(base, calculateFinancialRatios(base), history);
@@ -405,7 +405,7 @@ describe('PR13 — calcoli provenance-aware (dato mancante → N/A, mai 0 fittiz
 describe('impatto fallback limit=5 (piano free) sullo score finale', () => {
   it('con 5 anni di storico il criterio roe10y è N/A ed escluso dal totale (peso 10 su 90)', () => {
     const ratios = calculateFinancialRatios(baseFinancials);
-    const hist10: HistoricalMetrics[] = Array.from({ length: 10 }, (_, i) => ({
+    const hist10: IHistoricalMetrics[] = Array.from({ length: 10 }, (_, i) => ({
       date: `${2016 + i}-12-31`, eps: 1, roe: 12, revenue: 1, netIncome: 1, dividendPerShare: 0, bookValuePerShare: 1,
     }));
     const hist5 = hist10.slice(0, 5); // come con limit=5 sul piano free

@@ -1,7 +1,7 @@
+import type { ISectorAllocationChartProps, ISectorData } from '@/types';
 import React from "react";
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
 import { Card } from "@/components/common";
-import { PortfolioPosition } from "@/types";
 import { useTranslation } from "@/i18n";
 import { formatCurrency } from "@/utils/financial-calculations";
 
@@ -20,17 +20,9 @@ const COLORS = [
   "#64748B", // slate
 ];
 
-interface SectorData {
-  name: string;
-  value: number; // valore in euro
-  percent: number; // % sul totale
-}
 
-interface SectorAllocationChartProps {
-  positions: PortfolioPosition[];
-}
 
-export const SectorAllocationChart: React.FC<SectorAllocationChartProps> = ({
+export const SectorAllocationChart: React.FC<ISectorAllocationChartProps> = ({
   positions,
 }) => {
   const { t } = useTranslation();
@@ -55,7 +47,7 @@ export const SectorAllocationChart: React.FC<SectorAllocationChartProps> = ({
 
   const totalValue = Object.values(sectorMap).reduce((a, b) => a + b, 0);
 
-  const data: SectorData[] = Object.entries(sectorMap)
+  const data: ISectorData[] = Object.entries(sectorMap)
     .map(([name, value]) => ({
       name,
       value,
@@ -69,7 +61,7 @@ export const SectorAllocationChart: React.FC<SectorAllocationChartProps> = ({
     payload,
   }: {
     active?: boolean;
-    payload?: { payload: SectorData }[];
+    payload?: { payload: ISectorData }[];
   }) => {
     if (active && payload && payload.length) {
       const { name, value, percent } = payload[0].payload;

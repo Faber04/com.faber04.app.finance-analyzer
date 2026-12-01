@@ -1,24 +1,20 @@
+import type { IHistoryPanelProps, ISearchHistoryEntry } from '@/types';
 import React, { useState } from 'react';
 import { History, Layers, Search, Trash2 } from 'lucide-react';
 import { Button, Card, EmptyState } from '@/components/common';
 import { useAppStore } from '@/store';
 import { useTranslation } from '@/i18n';
-import { SearchHistoryEntry } from '@/types';
 import { HistoryRow } from './HistoryRow';
 import { ConfirmDeleteModal } from './ConfirmDeleteModal';
 
-interface HistoryPanelProps {
-  onOpenSingle: (entry: SearchHistoryEntry) => void;
-  onOpenCompare: (entry: SearchHistoryEntry) => void;
-}
 
 // Tab "Storico" (PR11, item 4): elenco delle azioni cercate, con "Apri in single" / "Apri in compare" e cancella (come in modale)
-export const HistoryPanel: React.FC<HistoryPanelProps> = ({ onOpenSingle, onOpenCompare }) => {
+export const HistoryPanel: React.FC<IHistoryPanelProps> = ({ onOpenSingle, onOpenCompare }) => {
   const { t, locale } = useTranslation();
   const searchHistory = useAppStore((s) => s.searchHistory);
   const removeSearchHistory = useAppStore((s) => s.removeSearchHistory);
   // PR11 variante: la cancellazione passa per modale custom di conferma (niente window.confirm)
-  const [pendingDelete, setPendingDelete] = useState<SearchHistoryEntry | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<ISearchHistoryEntry | null>(null);
 
   // Ordine alfabetico per società (nome), simbolo come tiebreaker; locale-aware
   const sorted = [...searchHistory].sort(

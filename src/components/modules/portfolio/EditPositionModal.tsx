@@ -1,9 +1,9 @@
+import type { IEditPositionModalProps } from '@/types';
 import React, { useState, useEffect } from "react";
 import { Check, X } from "lucide-react";
 import { Button, Input, Modal, Select } from "@/components/common";
 import { useAppStore } from "@/store";
 import { useTranslation } from "@/i18n";
-import { PortfolioPosition } from "@/types";
 
 const SECTOR_KEYS = [
   "technology",
@@ -19,12 +19,8 @@ const SECTOR_KEYS = [
   "other",
 ] as const;
 
-interface EditPositionModalProps {
-  position: PortfolioPosition | null;
-  onClose: () => void;
-}
 
-export const EditPositionModal: React.FC<EditPositionModalProps> = ({
+export const EditPositionModal: React.FC<IEditPositionModalProps> = ({
   position,
   onClose,
 }) => {

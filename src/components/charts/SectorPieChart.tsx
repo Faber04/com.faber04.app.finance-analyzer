@@ -1,3 +1,4 @@
+import type { IProcessedSector, ISectorPieChartProps } from '@/types';
 import React from "react";
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
 import { Card } from "@/components/common";
@@ -17,23 +18,10 @@ const COLORS = [
   "#64748B", // slate
 ];
 
-interface ChartData {
-  name: string;
-  value: number;
-}
 
-interface ProcessedSector extends ChartData {
-  percent: number;
-}
 
-interface SectorPieChartProps {
-  title: string;
-  subtitle?: string;
-  data: ChartData[];
-  valueFormatter?: (value: number) => string;
-}
 
-export const SectorPieChart: React.FC<SectorPieChartProps> = ({
+export const SectorPieChart: React.FC<ISectorPieChartProps> = ({
   title,
   subtitle,
   data,
@@ -45,7 +33,7 @@ export const SectorPieChart: React.FC<SectorPieChartProps> = ({
 
   const total = data.reduce((acc, curr) => acc + curr.value, 0);
 
-  const processedData: ProcessedSector[] = data
+  const processedData: IProcessedSector[] = data
     .map((item) => ({
       ...item,
       percent: total > 0 ? (item.value / total) * 100 : 0,
@@ -57,7 +45,7 @@ export const SectorPieChart: React.FC<SectorPieChartProps> = ({
     payload,
   }: {
     active?: boolean;
-    payload?: { payload: ProcessedSector }[];
+    payload?: { payload: IProcessedSector }[];
   }) => {
     if (active && payload && payload.length) {
       const { name, value, percent } = payload[0].payload;

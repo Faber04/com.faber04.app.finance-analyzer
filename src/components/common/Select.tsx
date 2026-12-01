@@ -1,15 +1,11 @@
+import type { ISelectProps } from '@/types';
 import React, { useId } from 'react';
 
-interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
-  label?: string;
-  error?: string;
-  helperText?: string;
-}
 
 // Select di sistema (PR12): stesso design di Input, per rimpiazzare le <select> con classi legacy.
 // appearance-none + chevron custom: il <select> nativo (appearance: auto) ignora bordo/sfondo/radius
 // (soprattutto su Safari), facendo sembrare la select priva delle classi Tailwind
-export const Select: React.FC<SelectProps> = ({
+export const Select: React.FC<ISelectProps> = ({
   label,
   error,
   helperText,

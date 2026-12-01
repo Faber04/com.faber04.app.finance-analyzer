@@ -1,7 +1,7 @@
+import type { CriterionDirection, ICompanyFinancials, ICriterionConfig, IFinancialsPanelProps } from '@/types';
 import React, { useMemo, useState } from 'react';
 import { Card } from '@/components/common';
 import { useTranslation } from '@/i18n';
-import { CompanyFinancials, CriterionConfig, CriterionDirection, FieldProvenance } from '@/types';
 import { assessDataQuality, ANALYSIS_FIELD_LABEL_KEY } from '@/utils/data-quality';
 import { isMockProvenance } from '@/data/mock';
 import { AlertTriangle } from 'lucide-react';
@@ -9,7 +9,7 @@ import { AlertTriangle } from 'lucide-react';
 // Campi del pannello dati, raggruppati per sezione (PR7: tabella editabile inline)
 const FIELD_GROUPS: {
   sectionKey: string;
-  fields: { name: keyof CompanyFinancials; labelKey: string; type: 'number' | 'text' | 'date' }[];
+  fields: { name: keyof ICompanyFinancials; labelKey: string; type: 'number' | 'text' | 'date' }[];
 }[] = [
   {
     sectionKey: 'analyze.secCompany',
@@ -60,19 +60,11 @@ const FIELD_GROUPS: {
   },
 ];
 
-interface FinancialsPanelProps {
-  value: CompanyFinancials;
-  onChange: (patch: Partial<CompanyFinancials>) => void;
-  // PR13: se presente, i campi mancanti vengono evidenziati e riepilogati in testa
-  provenance?: FieldProvenance | null;
-  // criteri di valutazione come tab interna del pannello (prima era un Card separato)
-  criteria: CriterionConfig[];
-}
 
 const DIRECTION_SYMBOL: Record<CriterionDirection, string> = { gt: '>', ge: '≥', lt: '<', le: '≤' };
 
 // Tabella criteri di valutazione: SOLO LETTURA, criteri Graham/Buffett fissi (ex CriteriaPanel)
-const CriteriaTable: React.FC<{ value: CriterionConfig[] }> = ({ value }) => {
+const CriteriaTable: React.FC<{ value: ICriterionConfig[] }> = ({ value }) => {
   const { t } = useTranslation();
   return (
     <div className="overflow-x-auto no-scrollbar">
@@ -111,7 +103,7 @@ const CriteriaTable: React.FC<{ value: CriterionConfig[] }> = ({ value }) => {
 // con tab interna per i criteri di valutazione
 type InnerTab = 'data' | 'criteria';
 
-export const FinancialsPanel: React.FC<FinancialsPanelProps> = ({ value, onChange, provenance, criteria }) => {
+export const FinancialsPanel: React.FC<IFinancialsPanelProps> = ({ value, onChange, provenance, criteria }) => {
   const { t } = useTranslation();
   // tab interna del pannello: 'data' (tabella editabile) | 'criteria' (solo lettura)
   const [innerTab, setInnerTab] = useState<InnerTab>('data');
@@ -128,12 +120,12 @@ export const FinancialsPanel: React.FC<FinancialsPanelProps> = ({ value, onChang
   const fieldLabels = (fields: string[]) =>
     fields.map((f) => t(ANALYSIS_FIELD_LABEL_KEY[f] ?? f)).join(', ');
 
-  const handleChange = (name: keyof CompanyFinancials, raw: string, type: 'number' | 'text' | 'date') => {
+  const handleChange = (name: keyof ICompanyFinancials, raw: string, type: 'number' | 'text' | 'date') => {
     if (type === 'number') {
       const parsed = parseFloat(raw);
-      onChange({ [name]: raw === '' || isNaN(parsed) ? 0 : parsed } as Partial<CompanyFinancials>);
+      onChange({ [name]: raw === '' || isNaN(parsed) ? 0 : parsed } as Partial<ICompanyFinancials>);
     } else {
-      onChange({ [name]: raw } as Partial<CompanyFinancials>);
+      onChange({ [name]: raw } as Partial<ICompanyFinancials>);
     }
   };
 

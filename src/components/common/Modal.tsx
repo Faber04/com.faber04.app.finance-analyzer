@@ -1,3 +1,4 @@
+import type { IModalProps } from '@/types';
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
@@ -13,22 +14,6 @@ const SIZE_CLASS: Record<ModalSize, string> = {
   '2xl': 'max-w-2xl',
 };
 
-interface ModalProps {
-  open: boolean;
-  onClose: () => void;
-  title: string;
-  subtitle?: string;
-  /** corpo centrale: scorre dentro il pannello, header e footer restano ancorati */
-  children: React.ReactNode;
-  /** pulsanti ancorati in basso alla modale */
-  footer?: React.ReactNode;
-  size?: ModalSize;
-  /** classe z dell'overlay (default z-50; la conferma eliminazione usa z-[60] per stare sopra) */
-  overlayZClass?: string;
-  role?: 'dialog' | 'alertdialog';
-  ariaLabel?: string;
-  bodyClassName?: string;
-}
 
 // Unico pannello modale dell'app: niente un pannello per ogni modale/comportamento.
 // Struttura fissa: overlay fixed via portal su document.body (mai dentro antenati con
@@ -36,7 +21,7 @@ interface ModalProps {
 // alto (header shrink-0), pulsanti ancorati in basso (footer shrink-0), body centrale
 // che scorre (overflow-y-auto). Così su mobile il titolo e i pulsanti restano sempre
 // visibili e il contenuto non fa uscire i campi dal pannello.
-export const Modal: React.FC<ModalProps> = ({
+export const Modal: React.FC<IModalProps> = ({
   open,
   onClose,
   title,

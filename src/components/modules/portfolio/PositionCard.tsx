@@ -1,20 +1,15 @@
+import type { IPositionCardProps } from '@/types';
 import React from "react";
 import { TrendingUp, TrendingDown, Trash2, Edit2 } from "lucide-react";
 import { Card } from "@/components/common";
-import { PortfolioPosition } from "@/types";
 import { useTranslation } from "@/i18n";
 import {
   formatCurrency,
   formatPercentage,
 } from "@/utils/financial-calculations";
 
-interface PositionCardProps {
-  position: PortfolioPosition;
-  onEdit: (position: PortfolioPosition) => void;
-  onDelete: (id: string) => void;
-}
 
-export const PositionCard: React.FC<PositionCardProps> = ({
+export const PositionCard: React.FC<IPositionCardProps> = ({
   position,
   onEdit,
   onDelete,

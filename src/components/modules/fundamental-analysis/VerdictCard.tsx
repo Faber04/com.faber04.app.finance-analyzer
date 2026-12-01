@@ -1,24 +1,18 @@
+import type { IValueInvestingScore, IVerdictCardProps, ProvenanceSource } from '@/types';
 import React from 'react';
 import { Card } from '@/components/common';
-import { FieldProvenance, HistoricalMetrics, ProvenanceSource, ValueInvestingScore } from '@/types';
 import { useTranslation } from '@/i18n';
 import { ANALYSIS_FIELD_LABEL_KEY } from '@/utils/data-quality';
 import { isMockProvenance } from '@/data/mock';
 import { CheckCircle2, MinusCircle, XCircle, AlertTriangle } from 'lucide-react';
 import { Line, LineChart, ResponsiveContainer, YAxis } from 'recharts';
 
-interface VerdictCardProps {
-  score: ValueInvestingScore;
-  history?: HistoricalMetrics[] | null; // trend 10y da FMP (PR2)
-  reportDate?: string; // data del report dei fondamentali
-  provenance?: FieldProvenance | null; // badge provenance compatto
-}
 
 const RING_R = 44;
 const RING_C = 2 * Math.PI * RING_R;
 
 // PR6: verdict card — anello score, badge recommendation, sparkline 10y, warning dati > 12 mesi, provenance
-export const VerdictCard: React.FC<VerdictCardProps> = ({ score, history, reportDate, provenance }) => {
+export const VerdictCard: React.FC<IVerdictCardProps> = ({ score, history, reportDate, provenance }) => {
   const { t, locale } = useTranslation();
 
   const getScoreColor = (s: number) => {
@@ -39,7 +33,7 @@ export const VerdictCard: React.FC<VerdictCardProps> = ({ score, history, report
   };
   const scoreFill = getScoreFill(score.overallScore);
 
-  const getRecommendationBadge = (rec: ValueInvestingScore['recommendation']) => {
+  const getRecommendationBadge = (rec: IValueInvestingScore['recommendation']) => {
     // Contrasto dark: ogni badge ha il suo dark:text-* — senza, in dark resta
     // text-yellow-800/text-danger-800 scuro sopra bg scuro (illeggibile).
     // bg-success-100/bg-danger-100 non esistono nella palette custom → bg-*-50.

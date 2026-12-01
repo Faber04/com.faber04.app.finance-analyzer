@@ -1,12 +1,15 @@
 import { fetchFromFmp, FmpApiError } from './api';
-import {
-  FMPProfile,
-  FMPIncomeStatement,
-  FMPBalanceSheet,
-  FMPKeyMetrics,
-  FMPQuote
-} from './types';
-import { CompanyFinancialsResult, FieldProvenance, HistoricalMetrics, ProvenanceSource } from '@/types';
+import type {
+  FieldProvenance,
+  ICompanyFinancialsResult,
+  IFMPBalanceSheet,
+  IFMPIncomeStatement,
+  IFMPKeyMetrics,
+  IFMPProfile,
+  IFMPQuote,
+  IHistoricalMetrics,
+  ProvenanceSource,
+} from '@/types';
 
 // Limite storico richiesto per il trend 10y (PR2). Sul piano free FMP il parametro `limit`
 // è premium oltre 5 (errore "Premium Query Parameter ... limit must be between 0 and 5"):
@@ -38,25 +41,25 @@ const fetchWithPlanFallback = async <T>(
 
 // Fetchers Specifici — history con limit=10 su income-statement e key-metrics (fallback 5), balance-sheet resta limit=1
 export const fetchCompanyProfile = (symbol: string) =>
-  fetchFromFmp<FMPProfile[]>(`/profile?symbol=${symbol.toUpperCase()}`);
+  fetchFromFmp<IFMPProfile[]>(`/profile?symbol=${symbol.toUpperCase()}`);
 
 export const fetchIncomeStatement = (symbol: string, limit = HISTORY_LIMIT) =>
   fetchWithPlanFallback(
-    (l) => fetchFromFmp<FMPIncomeStatement[]>(`/income-statement?symbol=${symbol.toUpperCase()}&limit=${l}`),
+    (l) => fetchFromFmp<IFMPIncomeStatement[]>(`/income-statement?symbol=${symbol.toUpperCase()}&limit=${l}`),
     limit
   );
 
 export const fetchBalanceSheet = (symbol: string, limit = 1) =>
-  fetchFromFmp<FMPBalanceSheet[]>(`/balance-sheet-statement?symbol=${symbol.toUpperCase()}&limit=${limit}`);
+  fetchFromFmp<IFMPBalanceSheet[]>(`/balance-sheet-statement?symbol=${symbol.toUpperCase()}&limit=${limit}`);
 
 export const fetchKeyMetrics = (symbol: string, limit = HISTORY_LIMIT) =>
   fetchWithPlanFallback(
-    (l) => fetchFromFmp<FMPKeyMetrics[]>(`/key-metrics?symbol=${symbol.toUpperCase()}&limit=${l}`),
+    (l) => fetchFromFmp<IFMPKeyMetrics[]>(`/key-metrics?symbol=${symbol.toUpperCase()}&limit=${l}`),
     limit
   );
 
 export const fetchQuote = (symbol: string) =>
-  fetchFromFmp<FMPQuote[]>(`/quote?symbol=${symbol.toUpperCase()}`);
+  fetchFromFmp<IFMPQuote[]>(`/quote?symbol=${symbol.toUpperCase()}`);
 
 // Cache in-memory ~60s sulle quote per non bruciare il rate limit in getBulkQuotes
 const QUOTE_CACHE_TTL_MS = 60_000;
@@ -76,7 +79,7 @@ const normalizePct = (v: number): number => (Math.abs(v) <= 1 ? v * 100 : v);
  * bloccante è il ticker inesistente (profile/quote vuoti) o un errore grave
  * su profile/quote (key invalida, rate limit).
  */
-export async function getCompanyFinancials(symbol: string): Promise<CompanyFinancialsResult> {
+export async function getCompanyFinancials(symbol: string): Promise<ICompanyFinancialsResult> {
   const sym = symbol.toUpperCase().trim();
 
   if (!sym) {
@@ -202,7 +205,7 @@ export async function getCompanyFinancials(symbol: string): Promise<CompanyFinan
   mark('dcf', isNum(p.dcf) ? 'api' : 'missing');
   mark('reportDate', i?.date ? 'api' : 'missing');
 
-  const financials: CompanyFinancialsResult['financials'] = {
+  const financials: ICompanyFinancialsResult['financials'] = {
     symbol: sym,
     companyName: p.companyName || q.name,
     sector: p.sector,
@@ -230,7 +233,7 @@ export async function getCompanyFinancials(symbol: string): Promise<CompanyFinan
 
   // Storico 10y: match income-statement ↔ key-metrics per data (i 10 più recenti)
   const metricsByDate = new Map(metrics.map((mm) => [mm.date, mm]));
-  const history: HistoricalMetrics[] = income
+  const history: IHistoricalMetrics[] = income
     .map((ist) => {
       const km = metricsByDate.get(ist.date);
       return {

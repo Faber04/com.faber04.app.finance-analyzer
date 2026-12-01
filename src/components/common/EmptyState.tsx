@@ -1,16 +1,9 @@
+import type { IEmptyStateProps } from '@/types';
 import React from 'react';
-import type { LucideIcon } from 'lucide-react';
 
-interface EmptyStateProps {
-  icon: LucideIcon;
-  title: string;
-  text: string;
-  tip?: string;
-  action?: React.ReactNode; // CTA (es. bottone/form)
-}
 
 // Empty state con CTA: mai aree bianche (PR5)
-export const EmptyState: React.FC<EmptyStateProps> = ({ icon: Icon, title, text, tip, action }) => {
+export const EmptyState: React.FC<IEmptyStateProps> = ({ icon: Icon, title, text, tip, action }) => {
   return (
     <div className="glass p-6 transition-colors duration-200">
       <div className="text-center py-12">

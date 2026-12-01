@@ -1,21 +1,11 @@
+import type { IJournalEntry, IJournalEntryFormProps } from '@/types';
 import React, { useState, useEffect } from 'react';
 import { Check, X } from 'lucide-react';
 import { Card, Button, Input, Select } from '@/components/common';
 import { useTranslation } from '@/i18n';
-import { JournalEntry } from '@/types';
 
-interface JournalEntryFormProps {
-  initialData?: JournalEntry;
-  onSubmit: (data: Omit<JournalEntry, 'id'>) => void;
-  onCancel: () => void;
-  // embedded: dentro una modale (Modal comune) — niente Card né azioni proprie:
-  // il titolo è l'header della modale e i pulsanti sono il footer ancorato in basso.
-  // formId: id del <form> per collegare il pulsante submit del footer (attributo form).
-  embedded?: boolean;
-  formId?: string;
-}
 
-export const JournalEntryForm: React.FC<JournalEntryFormProps> = ({
+export const JournalEntryForm: React.FC<IJournalEntryFormProps> = ({
   initialData,
   onSubmit,
   onCancel,
@@ -23,7 +13,7 @@ export const JournalEntryForm: React.FC<JournalEntryFormProps> = ({
   formId
 }) => {
   const { t } = useTranslation();
-  const [formData, setFormData] = useState<Partial<JournalEntry>>({
+  const [formData, setFormData] = useState<Partial<IJournalEntry>>({
     symbol: '',
     companyName: '',
     type: 'note',
@@ -63,7 +53,7 @@ export const JournalEntryForm: React.FC<JournalEntryFormProps> = ({
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleChange = (field: keyof JournalEntry, value: JournalEntry[typeof field]) => {
+  const handleChange = (field: keyof IJournalEntry, value: IJournalEntry[typeof field]) => {
     setFormData(prev => ({ ...prev, [field]: value }));
     if (errors[field]) {
       setErrors(prev => {
@@ -83,7 +73,7 @@ export const JournalEntryForm: React.FC<JournalEntryFormProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (validate()) {
-      onSubmit(formData as Omit<JournalEntry, 'id'>);
+      onSubmit(formData as Omit<IJournalEntry, 'id'>);
     }
   };
 

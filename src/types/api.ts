@@ -1,4 +1,4 @@
-export interface FMPProfile {
+export interface IFMPProfile {
   symbol: string;
   price: number;
   beta: number;
@@ -37,7 +37,7 @@ export interface FMPProfile {
   isFund: boolean;
 }
 
-export interface FMPIncomeStatement {
+export interface IFMPIncomeStatement {
   date: string;
   symbol: string;
   reportedCurrency: string;
@@ -78,7 +78,7 @@ export interface FMPIncomeStatement {
   finalLink: string;
 }
 
-export interface FMPBalanceSheet {
+export interface IFMPBalanceSheet {
   date: string;
   symbol: string;
   reportedCurrency: string;
@@ -135,7 +135,7 @@ export interface FMPBalanceSheet {
   finalLink: string;
 }
 
-export interface FMPKeyMetrics {
+export interface IFMPKeyMetrics {
   symbol: string;
   date: string;
   period: string;
@@ -200,7 +200,7 @@ export interface FMPKeyMetrics {
   debtToMarketCap: number;
 }
 
-export interface FMPQuote {
+export interface IFMPQuote {
   symbol: string;
   name: string;
   price: number;

@@ -1,25 +1,20 @@
+import type { IScreenerComparisonTableProps, IValueInvestingScore } from '@/types';
 import React, { useState } from 'react';
 import { Card } from '@/components/common';
-import { CompanyFinancials, FinancialRatios, ValueInvestingScore } from '@/types';
 import { useTranslation } from '@/i18n';
 import { ArrowUpDown, Trophy } from 'lucide-react';
 
-export interface ScreenerResult {
-  financials: CompanyFinancials;
-  ratios: FinancialRatios;
-  score: ValueInvestingScore;
-}
 
 type SortKey = 'symbol' | 'overallScore' | 'pe' | 'pb' | 'roe' | 'debtToEquity';
 
-const recommendationStyles: Record<ValueInvestingScore['recommendation'], string> = {
+const recommendationStyles: Record<IValueInvestingScore['recommendation'], string> = {
   'strong-buy': 'bg-success-50 dark:bg-success-500/20 text-success-700 dark:text-success-300',
   buy: 'bg-green-100 dark:bg-success-500/20 text-green-800 dark:text-success-300',
   hold: 'bg-yellow-100 dark:bg-brand-amber/20 text-yellow-800 dark:text-brand-amber',
   avoid: 'bg-danger-50 dark:bg-danger-500/20 text-danger-700 dark:text-danger-400',
 };
 
-const recommendationKeys: Record<ValueInvestingScore['recommendation'], string> = {
+const recommendationKeys: Record<IValueInvestingScore['recommendation'], string> = {
   'strong-buy': 'screener.recStrongBuy',
   buy: 'screener.recBuy',
   hold: 'screener.recHold',
@@ -32,11 +27,8 @@ const safeValue = (val: number | null | undefined): string =>
 const formatPrice = (val: number): string =>
   isFinite(val) ? `$${val.toFixed(2)}` : 'N/D';
 
-interface ScreenerComparisonTableProps {
-  results: ScreenerResult[];
-}
 
-export const ScreenerComparisonTable: React.FC<ScreenerComparisonTableProps> = ({
+export const ScreenerComparisonTable: React.FC<IScreenerComparisonTableProps> = ({
   results,
 }) => {
   const { t } = useTranslation();

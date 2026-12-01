@@ -1,4 +1,4 @@
-import { JournalEntry, PortfolioPosition } from '@/types';
+import type { IDemoJournalEntry, IDemoPosition } from '@/types';
 
 /**
  * Valori demo di default per Portfolio e Journal (PR15).
@@ -14,12 +14,8 @@ import { JournalEntry, PortfolioPosition } from '@/types';
  * dell'utente, non stringhe UI (l'i18n non applies).
  */
 
-export interface DemoPosition extends Omit<PortfolioPosition, 'id' | 'currentPrice'> {
-  id: string; // stabile: demo_pos_<SYMBOL>
-  fallbackPrice: number; // usata se il simbolo non è nei dati mock
-}
 
-export const DEMO_POSITIONS: DemoPosition[] = [
+export const DEMO_POSITIONS: IDemoPosition[] = [
   {
     id: 'demo_pos_AAPL',
     symbol: 'AAPL',
@@ -66,11 +62,8 @@ export const DEMO_POSITIONS: DemoPosition[] = [
   },
 ];
 
-export interface DemoJournalEntry extends Omit<JournalEntry, 'id'> {
-  id: string; // stabile: demo_journal_<n>
-}
 
-export const DEMO_JOURNAL_ENTRIES: DemoJournalEntry[] = [
+export const DEMO_JOURNAL_ENTRIES: IDemoJournalEntry[] = [
   {
     id: 'demo_journal_1',
     symbol: 'AAPL',

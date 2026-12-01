@@ -5,7 +5,7 @@ import { RatiosDisplay, VerdictCard } from '@/components/modules/fundamental-ana
 import {
   ScreenerInput,
   ScreenerComparisonTable,
-  ScreenerResult,
+  IScreenerResult,
 } from '@/components/modules/screener';
 import {
   TickerSearch,
@@ -21,17 +21,17 @@ import { calculateFinancialRatios, analyzeValueInvesting, DEFAULT_CRITERIA } fro
 import { assessDataQuality, ANALYSIS_FIELD_LABEL_KEY, isHistoryEntrySufficient } from '@/utils/data-quality';
 import { useTranslation } from '@/i18n';
 import {
-  CompanyFinancials,
+  ICompanyFinancials,
   FieldProvenance,
-  HistoricalMetrics,
-  SearchHistoryEntry,
+  IHistoricalMetrics,
+  ISearchHistoryEntry,
 } from '@/types';
 import { AlertTriangle, CheckCircle2, Search, Layers, Play, RotateCcw, History, Pencil, Info } from 'lucide-react';
 
 type AnalyzeTab = 'single' | 'compare' | 'history';
 
 // PR7: home Analyze = hero "Carica dati" -> unico pannello dati editabili + criteri editabili -> "Analizza" on-demand
-const emptyDraft = (): CompanyFinancials => ({
+const emptyDraft = (): ICompanyFinancials => ({
   symbol: '',
   companyName: '',
   sector: '',
@@ -87,7 +87,7 @@ export const AnalyzePage: React.FC = () => {
 
   // Stato del Compare mode (screener multi-azienda dentro Analyze)
   const [isScreenerLoading, setIsScreenerLoading] = useState(false);
-  const [screenerResults, setScreenerResults] = useState<ScreenerResult[]>([]);
+  const [screenerResults, setScreenerResults] = useState<IScreenerResult[]>([]);
   const [screenerErrors, setScreenerErrors] = useState<string[]>([]);
   const [lastScreenerSymbols, setLastScreenerSymbols] = useState<string[]>([]);
 
@@ -108,7 +108,7 @@ export const AnalyzePage: React.FC = () => {
     searchHistory.find((e) => e.symbol === draft?.symbol)?.fetchedAt ?? draft?.reportDate;
 
   // PR13: un campo editato a mano passa a provenance 'manual' (non è più "mancante")
-  const handleDraftChange = (patch: Partial<CompanyFinancials>) => {
+  const handleDraftChange = (patch: Partial<ICompanyFinancials>) => {
     if (!analyzeDraft) return;
     const manualPatch = Object.fromEntries(Object.keys(patch).map((k) => [k, 'manual'])) as FieldProvenance;
     setAnalyzeDraft({
@@ -119,8 +119,8 @@ export const AnalyzePage: React.FC = () => {
   };
 
   const handleDataLoaded = (
-    data: CompanyFinancials,
-    history: HistoricalMetrics[],
+    data: ICompanyFinancials,
+    history: IHistoricalMetrics[],
     provenance: FieldProvenance,
     fromCache = false,
     fetchedAtOverride?: string // PR14: preserva fetchedAt del dato mock pre-scaricato
@@ -173,7 +173,7 @@ export const AnalyzePage: React.FC = () => {
   };
 
   // PR11: apre una voce dello storico in Single — tutti i dati finanziari (e l'analisi, se fatta) da storico
-  const handleOpenSingle = (entry: SearchHistoryEntry) => {
+  const handleOpenSingle = (entry: ISearchHistoryEntry) => {
     setHistoryModalOpen(false);
     setTab('single');
     touchSearchHistory(entry.symbol);
@@ -187,7 +187,7 @@ export const AnalyzePage: React.FC = () => {
   };
 
   // PR11: "Apri in compare" — passa alla tab Compare con il simbolo pre-inserito (remount via key)
-  const handleOpenCompare = (entry: SearchHistoryEntry) => {
+  const handleOpenCompare = (entry: ISearchHistoryEntry) => {
     setTab('compare');
     setCompareSeed((s) => ({ key: s.key + 1, symbols: [entry.symbol] }));
   };
@@ -244,7 +244,7 @@ export const AnalyzePage: React.FC = () => {
       })
     );
 
-    const nextResults: ScreenerResult[] = [];
+    const nextResults: IScreenerResult[] = [];
     const nextErrors: string[] = [];
 
     settled.forEach((outcome, index) => {

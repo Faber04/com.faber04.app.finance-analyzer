@@ -1,3 +1,4 @@
+import type { IPortfolioPerformanceChartProps } from '@/types';
 import React from "react";
 import { 
   AreaChart, 
@@ -10,19 +11,9 @@ import {
 } from "recharts";
 import { Card } from "@/components/common";
 
-interface HistoryPoint {
-  date: string;
-  value: number;
-}
 
-interface PortfolioPerformanceChartProps {
-  title: string;
-  subtitle?: string;
-  data: HistoryPoint[];
-  valueFormatter?: (value: number) => string;
-}
 
-export const PortfolioPerformanceChart: React.FC<PortfolioPerformanceChartProps> = ({
+export const PortfolioPerformanceChart: React.FC<IPortfolioPerformanceChartProps> = ({
   title,
   subtitle,
   data,

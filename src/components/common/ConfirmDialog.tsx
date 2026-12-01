@@ -1,21 +1,14 @@
+import type { IConfirmDialogProps } from '@/types';
 import React from 'react';
 import { Trash2, X } from 'lucide-react';
 import { Button } from './Button';
 import { Modal } from './Modal';
 
-interface ConfirmDialogProps {
-  title: string;
-  message: string;
-  confirmLabel: string;
-  cancelLabel: string;
-  onConfirm: () => void;
-  onCancel: () => void;
-}
 
 // Modale custom di conferma (niente window.confirm). Usa il Modal comune (unico pannello
 // modale dell'app): titolo in alto, pulsanti ancorati in basso. overlayZClass z-[60] la
 // mette sopra le altre modali (z-50) quando serve (es. conferma sopra la modale storico).
-export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
+export const ConfirmDialog: React.FC<IConfirmDialogProps> = ({
   title,
   message,
   confirmLabel,

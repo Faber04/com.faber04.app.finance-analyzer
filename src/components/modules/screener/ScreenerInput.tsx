@@ -1,17 +1,12 @@
+import type { IScreenerInputProps } from '@/types';
 import React, { useState } from 'react';
 import { Card, Button } from '@/components/common';
 import { useTranslation } from '@/i18n';
 import { Plus, X, Search, Loader2, History } from 'lucide-react';
 import { HistoryModal } from '@/components/modules/analyze';
 
-interface ScreenerInputProps {
-  onScreenerRun: (symbols: string[]) => void;
-  isLoading: boolean;
-  // PR11: simboli pre-compilati (es. "Apri in compare" dallo storico); il parent usa `key` per remountare
-  initialSymbols?: string[];
-}
 
-export const ScreenerInput: React.FC<ScreenerInputProps> = ({
+export const ScreenerInput: React.FC<IScreenerInputProps> = ({
   onScreenerRun,
   isLoading,
   initialSymbols,

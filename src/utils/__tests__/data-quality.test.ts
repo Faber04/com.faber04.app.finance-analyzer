@@ -9,9 +9,9 @@ import {
   isZeroSuspect,
   unavailableAwareNumber,
 } from '@/utils/data-quality';
-import { CompanyFinancials, FieldProvenance } from '@/types';
+import { ICompanyFinancials, FieldProvenance } from '@/types';
 
-const base: CompanyFinancials = {
+const base: ICompanyFinancials = {
   symbol: 'TEST',
   companyName: 'Test Corp',
   revenue: 1000,

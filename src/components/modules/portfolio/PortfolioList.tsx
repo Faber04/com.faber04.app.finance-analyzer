@@ -1,3 +1,4 @@
+import type { IPortfolioPosition } from '@/types';
 import React, { useState } from "react";
 import {
   TrendingUp,
@@ -8,7 +9,6 @@ import {
 import { Card, Button, ConfirmDialog, ErrorState, translateError } from "@/components/common";
 import { useAppStore } from "@/store";
 import { useTranslation } from "@/i18n";
-import { PortfolioPosition } from "@/types";
 import {
   formatCurrency,
   formatPercentage,
@@ -21,10 +21,10 @@ export const PortfolioList: React.FC = () => {
   const { portfolio, removePosition, updatePortfolioPrice } = useAppStore();
   const { t } = useTranslation();
   const [positionToEdit, setPositionToEdit] =
-    useState<PortfolioPosition | null>(null);
+    useState<IPortfolioPosition | null>(null);
   // Modale custom di conferma eliminazione (niente window.confirm)
   const [positionToDelete, setPositionToDelete] =
-    useState<PortfolioPosition | null>(null);
+    useState<IPortfolioPosition | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [refreshError, setRefreshError] = useState<string | null>(null);
 

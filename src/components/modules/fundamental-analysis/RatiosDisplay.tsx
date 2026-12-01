@@ -1,17 +1,14 @@
+import type { IRatiosDisplayProps } from '@/types';
 import React from 'react';
 import { Card } from '@/components/common';
-import { FinancialRatios } from '@/types';
 import { useTranslation } from '@/i18n';
 
-interface RatiosDisplayProps {
-  ratios: FinancialRatios;
-}
 
 // null = dato mancante: si mostra "N/A" con colore neutro, mai 0 fittizio
 const fmt = (v: number | null | undefined, suffix = ''): string =>
   v === null || v === undefined || !isFinite(v) ? 'N/A' : `${v.toFixed(2)}${suffix}`;
 
-export const RatiosDisplay: React.FC<RatiosDisplayProps> = ({ ratios }) => {
+export const RatiosDisplay: React.FC<IRatiosDisplayProps> = ({ ratios }) => {
   const { t } = useTranslation();
 
   const getRatioColor = (good: boolean | null) => {

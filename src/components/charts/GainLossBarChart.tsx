@@ -1,3 +1,4 @@
+import type { IChartData, IGainLossBarChartProps } from '@/types';
 import React from "react";
 import { 
   BarChart, 
@@ -12,19 +13,9 @@ import {
 } from "recharts";
 import { Card } from "@/components/common";
 
-interface ChartData {
-  name: string;
-  value: number; // gain/loss amount
-}
 
-interface GainLossBarChartProps {
-  title: string;
-  subtitle?: string;
-  data: ChartData[];
-  valueFormatter?: (value: number) => string;
-}
 
-export const GainLossBarChart: React.FC<GainLossBarChartProps> = ({
+export const GainLossBarChart: React.FC<IGainLossBarChartProps> = ({
   title,
   subtitle,
   data,
@@ -40,7 +31,7 @@ export const GainLossBarChart: React.FC<GainLossBarChartProps> = ({
     payload,
   }: {
     active?: boolean;
-    payload?: { payload: ChartData }[];
+    payload?: { payload: IChartData }[];
   }) => {
     if (active && payload && payload.length) {
       const { name, value } = payload[0].payload;

@@ -1,17 +1,12 @@
+import type { IJournalEntryCardProps } from '@/types';
 import React, { useState } from 'react';
 import { Card } from '@/components/common';
 import { useTranslation } from '@/i18n';
-import { JournalEntry } from '@/types';
 import { formatCurrency } from '@/utils/financial-calculations';
 import { Trash2, Edit2, TrendingUp, TrendingDown, BookOpen, ChevronDown, ChevronUp } from 'lucide-react';
 
-interface JournalEntryCardProps {
-  entry: JournalEntry;
-  onEdit: (entry: JournalEntry) => void;
-  onDelete: (id: string) => void;
-}
 
-export const JournalEntryCard: React.FC<JournalEntryCardProps> = ({ 
+export const JournalEntryCard: React.FC<IJournalEntryCardProps> = ({ 
   entry, 
   onEdit, 
   onDelete 

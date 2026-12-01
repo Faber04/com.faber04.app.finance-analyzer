@@ -1,23 +1,16 @@
+import type { ITickerSearchProps } from '@/types';
 import React, { useState } from 'react';
 import { Download, Loader2 } from 'lucide-react';
 import { Button, ErrorState, translateError } from '@/components/common';
 import { getCompanyFinancials } from '@/services';
 import { useAppStore } from '@/store';
 import { useTranslation } from '@/i18n';
-import { CompanyFinancials, FieldProvenance, HistoricalMetrics } from '@/types';
 import { getMockData, isMockProvenance } from '@/data/mock';
 import { toFullFinancials } from './toFullFinancials';
 
-interface TickerSearchProps {
-  // PR7: l'hero CARICA i dati nel pannello (bozza editabile), non analizza
-  // PR10: fromCache=true quando i dati arrivano dallo storico locale (nessuna chiamata API)
-  // PR14: fetchedAtOverride preserva la data dello scarico quando si usa un dato mock
-  onDataLoaded: (data: CompanyFinancials, history: HistoricalMetrics[], provenance: FieldProvenance, fromCache?: boolean, fetchedAt?: string) => void;
-  onSearchingChange?: (searching: boolean) => void;
-}
 
 // Hero della home Analyze: un ticker -> auto-fill FMP nel pannello dati (analisi on-demand)
-export const TickerSearch: React.FC<TickerSearchProps> = ({ onDataLoaded, onSearchingChange }) => {
+export const TickerSearch: React.FC<ITickerSearchProps> = ({ onDataLoaded, onSearchingChange }) => {
   const { t } = useTranslation();
   const [symbol, setSymbol] = useState('');
   const [isLoading, setIsLoading] = useState(false);

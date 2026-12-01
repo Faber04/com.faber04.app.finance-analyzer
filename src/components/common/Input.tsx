@@ -1,12 +1,8 @@
+import type { IInputProps } from '@/types';
 import React, { useId } from 'react';
 
-interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  label?: string;
-  error?: string;
-  helperText?: string;
-}
 
-export const Input: React.FC<InputProps> = ({
+export const Input: React.FC<IInputProps> = ({
   label,
   error,
   helperText,

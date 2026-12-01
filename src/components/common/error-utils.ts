@@ -1,13 +1,10 @@
+import type { ITranslatedError } from '@/types';
 import { FmpApiError } from '@/services/api';
 
-export interface TranslatedError {
-  key: string;
-  vars?: Record<string, string | number>;
-}
 
 // Mappa un errore FMP (o generico) sulla chiave i18n dello stato errore (PR5):
 // la UI mostra sempre testi tradotti, mai il message hardcoded dell'eccezione.
-export function errorToKey(err: unknown, symbol?: string): TranslatedError {
+export function errorToKey(err: unknown, symbol?: string): ITranslatedError {
   if (err instanceof FmpApiError) {
     switch (err.code) {
       case 'invalid-key':

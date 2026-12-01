@@ -1,3 +1,4 @@
+import type { IJournalEntry, IJournalListProps } from '@/types';
 import React, { useState, useMemo } from 'react';
 import { useAppStore } from '@/store';
 import { useTranslation } from '@/i18n';
@@ -5,14 +6,10 @@ import { EmptyState, Button, ConfirmDialog } from '@/components/common';
 import { JournalEntryCard } from './JournalEntryCard';
 import { JournalFilters } from './JournalFilters';
 import { EditJournalModal } from './EditJournalModal';
-import { JournalEntry } from '@/types';
 import { FileText, Plus } from 'lucide-react';
 
-interface JournalListProps {
-  onAddEntry?: () => void; // CTA dell'empty state (PR5)
-}
 
-export const JournalList: React.FC<JournalListProps> = ({ onAddEntry }) => {
+export const JournalList: React.FC<IJournalListProps> = ({ onAddEntry }) => {
   const { journalEntries, updateJournalEntry, removeJournalEntry } = useAppStore();
   const { t } = useTranslation();
   
@@ -22,9 +19,9 @@ export const JournalList: React.FC<JournalListProps> = ({ onAddEntry }) => {
   const [tagFilter, setTagFilter] = useState('');
   
   // Edit modal state
-  const [editingEntry, setEditingEntry] = useState<JournalEntry | null>(null);
+  const [editingEntry, setEditingEntry] = useState<IJournalEntry | null>(null);
   // Modale custom di conferma eliminazione (niente window.confirm)
-  const [entryToDelete, setEntryToDelete] = useState<JournalEntry | null>(null);
+  const [entryToDelete, setEntryToDelete] = useState<IJournalEntry | null>(null);
 
   // Filtriamo le entries memoizzate
   const filteredEntries = useMemo(() => {

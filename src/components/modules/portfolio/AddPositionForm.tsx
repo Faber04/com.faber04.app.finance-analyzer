@@ -1,9 +1,9 @@
+import type { IAddPositionFormProps, IFormState, IPortfolioPosition } from '@/types';
 import React, { useState } from "react";
 import { Check, PlusCircle, X } from "lucide-react";
 import { Card, Button, Input, Select } from "@/components/common";
 import { useAppStore } from "@/store";
 import { useTranslation } from "@/i18n";
-import { PortfolioPosition } from "@/types";
 
 // Settori comuni per investimenti value (chiavi tradotte via sector.*)
 const SECTOR_KEYS = [
@@ -20,18 +20,8 @@ const SECTOR_KEYS = [
   "other",
 ] as const;
 
-interface FormState {
-  symbol: string;
-  companyName: string;
-  shares: string;
-  avgCostPerShare: string;
-  currentPrice: string;
-  sector: string;
-  purchaseDate: string;
-  notes: string;
-}
 
-const emptyForm: FormState = {
+const emptyForm: IFormState = {
   symbol: "",
   companyName: "",
   shares: "",
@@ -42,25 +32,16 @@ const emptyForm: FormState = {
   notes: "",
 };
 
-interface AddPositionFormProps {
-  onSuccess?: () => void;
-  // Modalità controlled: se `isOpen` è passato, il componente NON renderizza il
-  // pulsante (la pagina lo mette nel header a destra del titolo, come "New Entry"
-  // in Journal) e non gestisce da solo aperto/chiuso — lo comunica via onOpenChange.
-  // Il pannello aperto resta renderizzato dalla pagina sotto il titolo.
-  isOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
-}
 
-export const AddPositionForm: React.FC<AddPositionFormProps> = ({
+export const AddPositionForm: React.FC<IAddPositionFormProps> = ({
   onSuccess,
   isOpen,
   onOpenChange,
 }) => {
   const { addPosition } = useAppStore();
   const { t } = useTranslation();
-  const [form, setForm] = useState<FormState>(emptyForm);
-  const [errors, setErrors] = useState<Partial<FormState>>({});
+  const [form, setForm] = useState<IFormState>(emptyForm);
+  const [errors, setErrors] = useState<Partial<IFormState>>({});
   const controlled = isOpen !== undefined;
   const [internalOpen, setInternalOpen] = useState(false);
   const open = controlled ? isOpen : internalOpen;
@@ -70,7 +51,7 @@ export const AddPositionForm: React.FC<AddPositionFormProps> = ({
   };
 
   const handleChange =
-    (field: keyof FormState) =>
+    (field: keyof IFormState) =>
     (
       e: React.ChangeEvent<
         HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
@@ -84,7 +65,7 @@ export const AddPositionForm: React.FC<AddPositionFormProps> = ({
     };
 
   const validate = (): boolean => {
-    const newErrors: Partial<FormState> = {};
+    const newErrors: Partial<IFormState> = {};
 
     if (!form.symbol.trim())
       newErrors.symbol = t("portfolio.errSymbol");
@@ -107,7 +88,7 @@ export const AddPositionForm: React.FC<AddPositionFormProps> = ({
     e.preventDefault();
     if (!validate()) return;
 
-    const newPosition: Omit<PortfolioPosition, "id"> = {
+    const newPosition: Omit<IPortfolioPosition, "id"> = {
       symbol: form.symbol.trim().toUpperCase(),
       companyName: form.companyName.trim(),
       shares: Number(form.shares),

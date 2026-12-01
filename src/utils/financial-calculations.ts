@@ -1,13 +1,13 @@
 import {
-  CompanyFinancials,
-  CriterionConfig,
+  ICompanyFinancials,
+  ICriterionConfig,
   CriterionDirection,
   FieldProvenance,
-  FinancialRatios,
-  HistoricalMetrics,
-  HistoricalTrend,
-  ScoreCriterion,
-  ValueInvestingScore,
+  IFinancialRatios,
+  IHistoricalMetrics,
+  IHistoricalTrend,
+  IScoreCriterion,
+  IValueInvestingScore,
 } from '@/types';
 import { unavailableAwareNumber } from './data-quality';
 
@@ -25,9 +25,9 @@ const safeDiv = (a: number | null | undefined, b: number | null | undefined): nu
  * non viene usato come 0 fittizio nei calcoli.
  */
 export const calculateFinancialRatios = (
-  data: CompanyFinancials,
+  data: ICompanyFinancials,
   provenance?: FieldProvenance | null
-): FinancialRatios => {
+): IFinancialRatios => {
   // PR13: getter provenance-aware (senza provenance il comportamento è invariato)
   const num = unavailableAwareNumber(data, provenance);
   const marketCapField = num('marketCap');
@@ -89,7 +89,7 @@ export const calculateFinancialRatios = (
 };
 
 // Soglie di default del Value Score v2 (PR7: editabili da UI, default = questi)
-export const DEFAULT_CRITERIA: CriterionConfig[] = [
+export const DEFAULT_CRITERIA: ICriterionConfig[] = [
   { id: 'eps', nameKey: 'criteria.eps', weight: 10, threshold: 0, direction: 'gt', editable: true },
   { id: 'pe', nameKey: 'criteria.pe', weight: 10, threshold: 15, direction: 'lt', editable: true },
   { id: 'pb', nameKey: 'criteria.pb', weight: 5, threshold: 1.5, direction: 'lt', editable: true },
@@ -120,7 +120,7 @@ const compare = (value: number, direction: CriterionDirection, threshold: number
 /**
  * Calcola il trend multi-anno dallo storico (FMP limit=10).
  */
-export const calculateHistoricalTrend = (history: HistoricalMetrics[], minRoe: number = 10): HistoricalTrend => {
+export const calculateHistoricalTrend = (history: IHistoricalMetrics[], minRoe: number = 10): IHistoricalTrend => {
   const sorted = [...history].sort((a, b) => a.date.localeCompare(b.date));
   const years = sorted.length;
   const first = sorted[0];
@@ -147,8 +147,8 @@ const crit = (
   weight: number,
   benchmark: string,
   value: string,
-  status: ScoreCriterion['status']
-): ScoreCriterion => ({ name, status, value, benchmark, weight });
+  status: IScoreCriterion['status']
+): IScoreCriterion => ({ name, status, value, benchmark, weight });
 
 /**
  * Value Score v2 — criteri Graham/Buffett pesati (somma 100).
@@ -156,12 +156,12 @@ const crit = (
  * PR7: `criteria` è configurabile (soglie/pesi editabili da UI); default = DEFAULT_CRITERIA.
  */
 export const analyzeValueInvesting = (
-  data: CompanyFinancials,
-  ratios: FinancialRatios,
-  historical?: HistoricalMetrics[],
-  criteria: CriterionConfig[] = DEFAULT_CRITERIA,
+  data: ICompanyFinancials,
+  ratios: IFinancialRatios,
+  historical?: IHistoricalMetrics[],
+  criteria: ICriterionConfig[] = DEFAULT_CRITERIA,
   provenance?: FieldProvenance | null
-): ValueInvestingScore => {
+): IValueInvestingScore => {
   const roe10yMin = criteria.find((c) => c.id === 'roe10y')?.threshold ?? 10;
   const trend = historical ? calculateHistoricalTrend(historical, roe10yMin) : null;
   const currency = data.currency ?? 'USD';
@@ -206,7 +206,7 @@ export const analyzeValueInvesting = (
     dcf: price !== null && dcf !== null && dcf > 0 ? price / (0.7 * dcf) : null,
   };
 
-  const criteriaOut: ScoreCriterion[] = criteria.map((cfg) => {
+  const criteriaOut: IScoreCriterion[] = criteria.map((cfg) => {
     // ROE 10y: il confronto avviene dentro calculateHistoricalTrend (soglia minRoe editabile)
     if (cfg.id === 'roe10y') {
       const ok = trend?.roeConsistent10y;
@@ -219,7 +219,7 @@ export const analyzeValueInvesting = (
       );
     }
 
-    let status: ScoreCriterion['status'];
+    let status: IScoreCriterion['status'];
     let valueStr: string;
     let benchmarkStr: string;
 
@@ -250,7 +250,7 @@ export const analyzeValueInvesting = (
 
     return crit(cfg.nameKey, cfg.weight, benchmarkStr, valueStr, status);
   });
-  const scoreCriteria: ScoreCriterion[] = criteriaOut;
+  const scoreCriteria: IScoreCriterion[] = criteriaOut;
 
   // Score pesato: gli N/A sono esclusi dal totale
   const totalWeight = scoreCriteria
@@ -262,7 +262,7 @@ export const analyzeValueInvesting = (
 
   const overallScore = totalWeight > 0 ? (achievedWeight / totalWeight) * 100 : 0;
 
-  let recommendation: ValueInvestingScore['recommendation'];
+  let recommendation: IValueInvestingScore['recommendation'];
   if (overallScore >= 80) recommendation = 'strong-buy';
   else if (overallScore >= 60) recommendation = 'buy';
   else if (overallScore >= 40) recommendation = 'hold';

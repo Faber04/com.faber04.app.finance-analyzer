@@ -1,26 +1,13 @@
+import type { IHistoryRowProps } from '@/types';
 import React from 'react';
 import { useTranslation } from '@/i18n';
-import { SearchHistoryEntry } from '@/types';
 import { formatRelativeTime } from '@/utils/relative-time';
 import { isMockProvenance } from '@/data/mock';
 import { scoreBadgeClass } from './score-badge';
 
-interface HistoryRowProps {
-  entry: SearchHistoryEntry;
-  // PR12 variante: in HistoryPanel la riga NON è un link (c'è il pulsante "Apri in single") → selectable=false
-  onSelect?: (entry: SearchHistoryEntry) => void;
-  selectable?: boolean;
-  actions?: React.ReactNode; // bottoni a destra (refresh/delete in modale, apri in single/compare nel pannello)
-  // PR12 variante: in modale "compare" le voci già aggiunte sono disabilitate e marchiate
-  disabled?: boolean;
-  disabledLabel?: string;
-  // In History (elenco alfabetico per nome società) nome in testa e ticker sotto;
-  // nella modale picker resta ticker in testa (default false)
-  nameFirst?: boolean;
-}
 
 // Riga di una voce di storico: nome/ticker + badge score se analizzata, "quanto tempo fa" (PR11)
-export const HistoryRow: React.FC<HistoryRowProps> = ({
+export const HistoryRow: React.FC<IHistoryRowProps> = ({
   entry,
   onSelect,
   selectable = true,

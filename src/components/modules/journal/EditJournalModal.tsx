@@ -1,20 +1,14 @@
+import type { IEditJournalModalProps, IJournalEntry } from '@/types';
 import React from 'react';
 import { Check, X } from 'lucide-react';
 import { Button, Modal } from '@/components/common';
-import { JournalEntry } from '@/types';
 import { JournalEntryForm } from './JournalEntryForm';
 import { useTranslation } from '@/i18n';
 
-interface EditJournalModalProps {
-  isOpen: boolean;
-  entry: JournalEntry | null;
-  onClose: () => void;
-  onSubmit: (id: string, updates: Partial<JournalEntry>) => void;
-}
 
 const FORM_ID = 'journal-edit-form';
 
-export const EditJournalModal: React.FC<EditJournalModalProps> = ({
+export const EditJournalModal: React.FC<IEditJournalModalProps> = ({
   isOpen,
   entry,
   onClose,
@@ -24,7 +18,7 @@ export const EditJournalModal: React.FC<EditJournalModalProps> = ({
 
   if (!isOpen || !entry) return null;
 
-  const handleSubmit = (data: Omit<JournalEntry, 'id'>) => {
+  const handleSubmit = (data: Omit<IJournalEntry, 'id'>) => {
     onSubmit(entry.id, data);
     onClose();
   };

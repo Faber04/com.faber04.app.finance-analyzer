@@ -1,20 +1,11 @@
+import type { IErrorStateProps } from '@/types';
 import React from 'react';
 import { AlertTriangle, X } from 'lucide-react';
 import { Button } from './Button';
 
-interface ErrorStateProps {
-  title?: string;
-  message: string;
-  onRetry?: () => void;
-  retryLabel?: string;
-  onClose?: () => void; // alert chiudibile con pulsante X
-  closeLabel?: string; // aria-label del pulsante di chiusura
-  action?: React.ReactNode; // CTA aggiuntiva opzionale
-  compact?: boolean; // variante inline compatta (sotto un form/hero)
-}
 
 // Error state con retry opzionale (PR5): stati distinti per tipo di errore via messaggio tradotto
-export const ErrorState: React.FC<ErrorStateProps> = ({
+export const ErrorState: React.FC<IErrorStateProps> = ({
   title,
   message,
   onRetry,

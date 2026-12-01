@@ -1,4 +1,4 @@
-import { CompanyFinancials, FieldProvenance, SearchHistoryEntry } from '@/types';
+import type { FieldProvenance, ICompanyFinancials, IDataQualityReport, ISearchHistoryEntry } from '@/types';
 
 /**
  * Data quality (PR13): verifica dei dati in arrivo.
@@ -75,12 +75,6 @@ export const ANALYSIS_FIELD_LABEL_KEY: Record<string, string> = {
   marketCap: 'form.marketCap',
 };
 
-export interface DataQualityReport {
-  missing: string[]; // campi required hard-missing (provenance 'missing' o valore invalido)
-  zeroSuspect: string[]; // campi required a 0 con provenance api/derived: probabilmente mancanti
-  missingCount: number;
-  optionalMissing: string[]; // campi opzionali mancanti: ratio/criteri relativi vanno in N/A
-}
 
 const isInvalidValue = (v: unknown): boolean =>
   v === undefined || v === null || v === '' || (typeof v === 'number' && !isFinite(v));
@@ -123,10 +117,10 @@ export const isFieldUnavailable = (
  * Senza provenance il comportamento resta quello storico (0 resta 0).
  */
 export const unavailableAwareNumber = (
-  data: Partial<CompanyFinancials>,
+  data: Partial<ICompanyFinancials>,
   provenance?: FieldProvenance | null
-): ((field: keyof CompanyFinancials) => number | null) => {
-  return (field: keyof CompanyFinancials): number | null => {
+): ((field: keyof ICompanyFinancials) => number | null) => {
+  return (field: keyof ICompanyFinancials): number | null => {
     const raw = data[field];
     if (isFieldUnavailable(field, raw, provenance)) return null;
     return typeof raw === 'number' && isFinite(raw) ? raw : null;
@@ -135,9 +129,9 @@ export const unavailableAwareNumber = (
 
 /** Riepilogo dei dati mancanti/ sospetti fra i campi necessari all'analisi quantitative */
 export function assessDataQuality(
-  financials: Partial<CompanyFinancials>,
+  financials: Partial<ICompanyFinancials>,
   provenance?: FieldProvenance | null
-): DataQualityReport {
+): IDataQualityReport {
   const missing: string[] = [];
   const zeroSuspect: string[] = [];
 
@@ -169,7 +163,7 @@ export function assessDataQuality(
  * I campi optional mancanti non bloccano (i ratio/criteri relativi vanno in N/A).
  */
 export function isHistoryEntrySufficient(
-  entry: Pick<SearchHistoryEntry, 'financials' | 'provenance'>
+  entry: Pick<ISearchHistoryEntry, 'financials' | 'provenance'>
 ): boolean {
   const report = assessDataQuality(entry.financials, entry.provenance ?? undefined);
   return report.missingCount === 0 && report.zeroSuspect.length === 0;

@@ -1,30 +1,20 @@
+import type { IHistoryModalProps, ISearchHistoryEntry } from '@/types';
 import React, { useState } from 'react';
 import { RefreshCw, Trash2, X } from 'lucide-react';
 import { Button, Modal, translateError } from '@/components/common';
 import { useAppStore } from '@/store';
 import { useTranslation } from '@/i18n';
-import { SearchHistoryEntry } from '@/types';
 import { getCompanyFinancials } from '@/services';
 import { toFullFinancials } from './toFullFinancials';
 import { calculateFinancialRatios, analyzeValueInvesting, DEFAULT_CRITERIA } from '@/utils/financial-calculations';
 import { HistoryRow } from './HistoryRow';
 import { ConfirmDeleteModal } from './ConfirmDeleteModal';
 
-interface HistoryModalProps {
-  onClose: () => void;
-  onSelect: (entry: SearchHistoryEntry) => void;
-  // PR12 variante: mode "compare" = la modale si apre da Compare ("+Add da history"),
-  // selezionare una voce la AGGIUNGE ai simboli (via onPickSymbol) e la modale resta aperta;
-  // le voci già presenti in pickedSymbols sono disabilitate e marchiate "Aggiunto"
-  mode?: 'single' | 'compare';
-  onPickSymbol?: (symbol: string) => void;
-  pickedSymbols?: string[];
-}
 
 // Modale "Inserisci da storico" (PR11, item 3): elenco voci con tempo relativo, refresh e cancella.
 // In mode "single" selezionando una voce si chiude e si apre Single coi dati dello storico (onSelect).
 // In mode "compare" selezionando una voce viene chiamata onPickSymbol e la modale resta aperta.
-export const HistoryModal: React.FC<HistoryModalProps> = ({ onClose, onSelect, mode = 'single', onPickSymbol, pickedSymbols }) => {
+export const HistoryModal: React.FC<IHistoryModalProps> = ({ onClose, onSelect, mode = 'single', onPickSymbol, pickedSymbols }) => {
   const { t } = useTranslation();
   const searchHistory = useAppStore((s) => s.searchHistory);
   const upsertSearchHistory = useAppStore((s) => s.upsertSearchHistory);
@@ -32,13 +22,13 @@ export const HistoryModal: React.FC<HistoryModalProps> = ({ onClose, onSelect, m
   const [refreshing, setRefreshing] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   // PR11 variante: la cancellazione passa per modale custom di conferma (niente window.confirm)
-  const [pendingDelete, setPendingDelete] = useState<SearchHistoryEntry | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<ISearchHistoryEntry | null>(null);
 
   const sorted = [...searchHistory].sort((a, b) => b.lastViewedAt.localeCompare(a.lastViewedAt));
 
   const isCompare = mode === 'compare';
 
-  const handleSelect = (entry: SearchHistoryEntry) => {
+  const handleSelect = (entry: ISearchHistoryEntry) => {
     if (isCompare) {
       onPickSymbol?.(entry.symbol);
       // resta aperta per aggiungere altri simboli

@@ -1,3 +1,4 @@
+import type { IJournalEntry } from '@/types';
 import React, { useState } from 'react';
 import { Button } from '@/components/common';
 import { 
@@ -7,14 +8,13 @@ import {
 import { useAppStore } from '@/store';
 import { useTranslation } from '@/i18n';
 import { Plus } from 'lucide-react';
-import { JournalEntry } from '@/types';
 
 export const JournalPage: React.FC = () => {
   const [showAddForm, setShowAddForm] = useState(false);
   const { addJournalEntry } = useAppStore();
   const { t } = useTranslation();
 
-  const handleAddEntry = (data: Omit<JournalEntry, 'id'>) => {
+  const handleAddEntry = (data: Omit<IJournalEntry, 'id'>) => {
     addJournalEntry(data);
     setShowAddForm(false);
   };

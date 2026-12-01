@@ -1,16 +1,8 @@
+import type { IButtonProps } from '@/types';
 import React from 'react';
 
-interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'danger' | 'success';
-  size?: 'sm' | 'md' | 'lg';
-  children: React.ReactNode;
-  // PR12 mobile: icona sempre visibile; con iconOnlyOnMobile la label (children) è nascosta sotto `sm`
-  // → solo icona su mobile. Se children è una stringa diventa anche aria-label (accessibilità).
-  icon?: React.ReactNode;
-  iconOnlyOnMobile?: boolean;
-}
 
-export const Button: React.FC<ButtonProps> = ({
+export const Button: React.FC<IButtonProps> = ({
   variant = 'primary',
   size = 'md',
   children,

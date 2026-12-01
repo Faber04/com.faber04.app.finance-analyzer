@@ -1,4 +1,4 @@
-import { CompanyFinancials, FieldProvenance, HistoricalMetrics } from '@/types';
+import type { FieldProvenance, IMockCompanyData } from '@/types';
 import aapl from './AAPL.json';
 import googl from './GOOGL.json';
 import meta from './META.json';
@@ -11,26 +11,18 @@ import nvda from './NVDA.json';
  * key o con quota FMP esaurita. Sono serviti come fallback quando la chiamata
  * FMP fallisce e come seed iniziale dello storico ricerche.
  */
-export interface MockCompanyData {
-  symbol: string;
-  fetchedAt: string; // ISO — data dello scarico dei dati
-  source?: string;
-  financials: CompanyFinancials;
-  provenance: FieldProvenance; // tutti i campi presenti sono 'mock'
-  history: HistoricalMetrics[];
-}
 
 export const MOCK_SYMBOLS: readonly string[] = ['AAPL', 'GOOGL', 'META', 'NVDA'];
 
-const MOCK_DATA: Record<string, MockCompanyData> = {
-  AAPL: aapl as unknown as MockCompanyData,
-  GOOGL: googl as unknown as MockCompanyData,
-  META: meta as unknown as MockCompanyData,
-  NVDA: nvda as unknown as MockCompanyData,
+const MOCK_DATA: Record<string, IMockCompanyData> = {
+  AAPL: aapl as unknown as IMockCompanyData,
+  GOOGL: googl as unknown as IMockCompanyData,
+  META: meta as unknown as IMockCompanyData,
+  NVDA: nvda as unknown as IMockCompanyData,
 };
 
 /** Lookup mock per simbolo (case-insensitive); undefined se non è un simbolo mock */
-export const getMockData = (symbol: string): MockCompanyData | undefined =>
+export const getMockData = (symbol: string): IMockCompanyData | undefined =>
   MOCK_DATA[symbol.trim().toUpperCase()];
 
 /** true se la provenance contiene almeno un campo 'mock' (dati demo in uso) */

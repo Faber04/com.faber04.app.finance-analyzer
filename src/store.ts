@@ -1,16 +1,6 @@
+import type { IAppStore, IPortfolioPosition, ISearchHistoryEntry } from '@/types';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import {
-  AnalyzeDraft,
-  AppState,
-  CompanyFinancials,
-  CriterionConfig,
-  FieldProvenance,
-  HistoricalMetrics,
-  PortfolioPosition,
-  JournalEntry,
-  SearchHistoryEntry
-} from '@/types';
 import { calculateFinancialRatios, analyzeValueInvesting } from '@/utils/financial-calculations';
 import { MOCK_SYMBOLS, getMockData } from '@/data/mock';
 import { DEMO_JOURNAL_ENTRIES, DEMO_POSITIONS, isDemoId } from '@/data/demo';
@@ -35,39 +25,8 @@ function migrateLegacyStorage(): void {
 }
 migrateLegacyStorage();
 
-interface AppStore extends AppState {
-  // Actions per analisi (PR7: criteria opzionali, default DEFAULT_CRITERIA)
-  setAnalysis: (data: CompanyFinancials, history?: HistoricalMetrics[], provenance?: FieldProvenance, criteria?: CriterionConfig[]) => void;
-  clearAnalysis: () => void;
-  
-  // Actions per portfolio
-  addPosition: (position: Omit<PortfolioPosition, 'id'>) => void;
-  updatePosition: (id: string, updates: Partial<PortfolioPosition>) => void;
-  removePosition: (id: string) => void;
-  updatePortfolioPrice: (symbol: string, newPrice: number) => void;
-  
-  // Actions per journal
-  addJournalEntry: (entry: Omit<JournalEntry, 'id'>) => void;
-  updateJournalEntry: (id: string, updates: Partial<JournalEntry>) => void;
-  removeJournalEntry: (id: string) => void;
-  
-  // Actions per UI
-  setLoading: (isLoading: boolean) => void;
-  setError: (error: string | null) => void;
 
-  // PR10 — storico ricerche (persistito) e bozza Analyze (session-only)
-  upsertSearchHistory: (entry: SearchHistoryEntry) => void;
-  removeSearchHistory: (symbol: string) => void;
-  touchSearchHistory: (symbol: string) => void; // aggiorna solo lastViewedAt (cache hit)
-  saveSearchAnalysis: () => void; // salva ratios+score correnti nella voce dello storico del simbolo corrente
-  setAnalyzeDraft: (draft: AnalyzeDraft | null) => void;
-  // PR14: seed idempotente dello storico con i dati mock predefiniti (AAPL, GOOGL, META, NVDA)
-  seedMockHistory: () => void;
-  // PR15: seed idempotente di valori demo in Portfolio e Journal
-  seedDemoData: () => void;
-}
-
-export const useAppStore = create<AppStore>()(
+export const useAppStore = create<IAppStore>()(
   persist(
     (set, get) => ({
       // Initial state
@@ -252,7 +211,7 @@ export const useAppStore = create<AppStore>()(
       seedMockHistory: () => {
         const { searchHistory, deletedMockSymbols } = get();
         const existing = new Set(searchHistory.map((e) => e.symbol));
-        const seeds: SearchHistoryEntry[] = [];
+        const seeds: ISearchHistoryEntry[] = [];
         for (const sym of MOCK_SYMBOLS) {
           if (existing.has(sym) || deletedMockSymbols.includes(sym)) continue;
           const m = getMockData(sym);
@@ -283,7 +242,7 @@ export const useAppStore = create<AppStore>()(
         const deleted = new Set(state.deletedDemoIds);
 
         const posIds = new Set(state.portfolio.positions.map((p) => p.id));
-        const newPositions: PortfolioPosition[] = DEMO_POSITIONS.filter(
+        const newPositions: IPortfolioPosition[] = DEMO_POSITIONS.filter(
           (d) => !posIds.has(d.id) && !deleted.has(d.id)
         ).map((d) => {
           const { id, symbol, fallbackPrice, ...rest } = d;
@@ -328,7 +287,7 @@ export const useAppStore = create<AppStore>()(
 );
 
 // Helper per calcolare i totali del portfolio
-function calculatePortfolioTotals(positions: PortfolioPosition[]) {
+function calculatePortfolioTotals(positions: IPortfolioPosition[]) {
   const totalValue = positions.reduce(
     (sum, pos) => sum + pos.shares * pos.currentPrice,
     0

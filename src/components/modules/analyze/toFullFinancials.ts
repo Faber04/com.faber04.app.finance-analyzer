@@ -1,7 +1,7 @@
-import { CompanyFinancials } from '@/types';
+import type { ICompanyFinancials } from '@/types';
 
-// Converte il Partial tornato da getCompanyFinancials (FMP) in CompanyFinancials completo
-export const toFullFinancials = (partial: Partial<CompanyFinancials>): CompanyFinancials => ({
+// Converte il Partial tornato da getCompanyFinancials (FMP) in ICompanyFinancials completo
+export const toFullFinancials = (partial: Partial<ICompanyFinancials>): ICompanyFinancials => ({
   symbol: partial.symbol ?? '',
   companyName: partial.companyName ?? '',
   sector: partial.sector,
