@@ -14,13 +14,16 @@ interface HistoryPanelProps {
 
 // Tab "Storico" (PR11, item 4): elenco delle azioni cercate, con "Apri in single" / "Apri in compare" e cancella (come in modale)
 export const HistoryPanel: React.FC<HistoryPanelProps> = ({ onOpenSingle, onOpenCompare }) => {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const searchHistory = useAppStore((s) => s.searchHistory);
   const removeSearchHistory = useAppStore((s) => s.removeSearchHistory);
   // PR11 variante: la cancellazione passa per modale custom di conferma (niente window.confirm)
   const [pendingDelete, setPendingDelete] = useState<SearchHistoryEntry | null>(null);
 
-  const sorted = [...searchHistory].sort((a, b) => b.lastViewedAt.localeCompare(a.lastViewedAt));
+  // Ordine alfabetico per società (nome), simbolo come tiebreaker; locale-aware
+  const sorted = [...searchHistory].sort(
+    (a, b) => a.companyName.localeCompare(b.companyName, locale) || a.symbol.localeCompare(b.symbol)
+  );
 
   if (sorted.length === 0) {
     return <EmptyState icon={History} title={t('history.emptyTitle')} text={t('history.emptyText')} />;
@@ -35,6 +38,8 @@ export const HistoryPanel: React.FC<HistoryPanelProps> = ({ onOpenSingle, onOpen
             entry={entry}
             // PR12 variante: la riga non apre nulla — restano i pulsanti dedicati "Apri in single"/"Apri in compare"
             selectable={false}
+            // elenco alfabetico per nome società → nome in testa, ticker sotto
+            nameFirst
             actions={
               <>
                 <Button

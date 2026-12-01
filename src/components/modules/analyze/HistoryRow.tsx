@@ -14,9 +14,12 @@ interface HistoryRowProps {
   // PR12 variante: in modale "compare" le voci già aggiunte sono disabilitate e marchiate
   disabled?: boolean;
   disabledLabel?: string;
+  // In History (elenco alfabetico per nome società) nome in testa e ticker sotto;
+  // nella modale picker resta ticker in testa (default false)
+  nameFirst?: boolean;
 }
 
-// Riga di una voce di storico: ticker + nome, badge score se analizzata, "quanto tempo fa" (PR11)
+// Riga di una voce di storico: nome/ticker + badge score se analizzata, "quanto tempo fa" (PR11)
 export const HistoryRow: React.FC<HistoryRowProps> = ({
   entry,
   onSelect,
@@ -24,9 +27,13 @@ export const HistoryRow: React.FC<HistoryRowProps> = ({
   actions,
   disabled = false,
   disabledLabel,
+  nameFirst = false,
 }) => {
   const { t, locale } = useTranslation();
   const clickable = selectable && !disabled && Boolean(onSelect);
+  // nameFirst: la riga primaria è il nome società (elenco alfabetico), il ticker va sotto
+  const primary = nameFirst ? entry.companyName : entry.symbol;
+  const secondary = nameFirst ? entry.symbol : entry.companyName;
 
   return (
     <div
@@ -59,7 +66,7 @@ export const HistoryRow: React.FC<HistoryRowProps> = ({
     >
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="font-bold text-gray-900 dark:text-gray-100">{entry.symbol}</span>
+          <span className="font-bold text-gray-900 dark:text-gray-100 truncate">{primary}</span>
           {/* PR14: badge "dati demo" sulle voci seedate dai dataset mock */}
           {isMockProvenance(entry.provenance) && (
             <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-brand-teal/15 text-primary-700 dark:bg-brand-teal/25 dark:text-brand-teal">
@@ -75,7 +82,7 @@ export const HistoryRow: React.FC<HistoryRowProps> = ({
             </span>
           )}
         </div>
-        <div className="text-sm text-gray-600 dark:text-gray-400 truncate">{entry.companyName}</div>
+        <div className="text-sm text-gray-600 dark:text-gray-400 truncate">{secondary}</div>
         <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
           {t('history.lastViewed', { time: formatRelativeTime(entry.lastViewedAt, locale) })}
           {' · '}
