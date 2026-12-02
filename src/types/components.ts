@@ -137,6 +137,8 @@ export interface IFinancialsPanelProps {
   provenance?: FieldProvenance | null;
   // criteri di valutazione come tab interna del pannello (prima era un Card separato)
   criteria: ICriterionConfig[];
+  // pulsante trash a destra della tablist interna: pulisce la ricerca senza scorrere la pagina
+  onClearSearch?: () => void;
 }
 
 export interface IHistoryModalProps {

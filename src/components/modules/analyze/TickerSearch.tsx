@@ -1,6 +1,6 @@
 import type { ITickerSearchProps } from '@/types';
-import React, { useState } from 'react';
-import { Download, Loader2 } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { Download, Loader2, X } from 'lucide-react';
 import { Button, ErrorState, translateError } from '@/components/common';
 import { getCompanyFinancials } from '@/services';
 import { useAppStore } from '@/store';
@@ -15,6 +15,13 @@ export const TickerSearch: React.FC<ITickerSearchProps> = ({ onDataLoaded, onSea
   const [symbol, setSymbol] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<{ message: string } | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // X dentro il campo per pulire il contenuto e rifocalizzare l'input
+  const handleClear = () => {
+    setSymbol('');
+    inputRef.current?.focus();
+  };
 
   const handleSearch = async () => {
     const clean = symbol.trim().toUpperCase();
@@ -66,15 +73,29 @@ export const TickerSearch: React.FC<ITickerSearchProps> = ({ onDataLoaded, onSea
         {t('analyze.loadHint')}
       </p>
       <div className="flex flex-col sm:flex-row gap-3">
-        <input
-          type="text"
-          value={symbol}
-          onChange={(e) => setSymbol(e.target.value)}
-          onKeyDown={handleKeyDown}
-          placeholder={t('analyze.heroPlaceholder')}
-          aria-label={t('analyze.heroAria')}
-          className="flex-1 rounded-lg border-0 px-4 py-3 text-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-white/60"
-        />
+        <div className="relative flex-1">
+          <input
+            ref={inputRef}
+            type="text"
+            value={symbol}
+            onChange={(e) => setSymbol(e.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder={t('analyze.heroPlaceholder')}
+            aria-label={t('analyze.heroAria')}
+            className="w-full rounded-lg border-0 px-4 py-3 pr-10 text-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-white/60"
+          />
+          {symbol && (
+            <button
+              type="button"
+              onClick={handleClear}
+              aria-label={t('common.clear')}
+              title={t('common.clear')}
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-200/70 dark:text-gray-500 dark:hover:text-gray-200 dark:hover:bg-gray-700 transition-colors"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
         <Button
           onClick={handleSearch}
           disabled={!symbol.trim() || isLoading}

@@ -15,14 +15,6 @@ const RING_C = 2 * Math.PI * RING_R;
 export const VerdictCard: React.FC<IVerdictCardProps> = ({ score, history, reportDate, provenance }) => {
   const { t, locale } = useTranslation();
 
-  const getScoreColor = (s: number) => {
-    if (s >= 80) return 'text-success-700 dark:text-success-400 stroke-success-500';
-    if (s >= 60) return 'text-brand-teal stroke-brand-teal';
-    if (s >= 40) return 'text-yellow-600 dark:text-brand-amber stroke-brand-amber';
-    return 'text-danger-700 dark:text-danger-400 stroke-danger-500';
-  };
-  const scoreColor = getScoreColor(score.overallScore);
-
   // PR12: fill del numero come CLASSI LETTERALI — quelle calcolate a runtime (replace text-→fill-)
   // non vengono scansionate da Tailwind e non esistono nel CSS → il testo restava nero anche in dark
   const getScoreFill = (s: number): string => {
@@ -32,6 +24,15 @@ export const VerdictCard: React.FC<IVerdictCardProps> = ({ score, history, repor
     return 'fill-danger-700 dark:fill-danger-400';
   };
   const scoreFill = getScoreFill(score.overallScore);
+
+  // Stroke dell'anello: stesso colore dello score (classi letterali, una per banda)
+  const getScoreStroke = (s: number): string => {
+    if (s >= 80) return 'stroke-success-500';
+    if (s >= 60) return 'stroke-brand-teal';
+    if (s >= 40) return 'stroke-brand-amber';
+    return 'stroke-danger-500';
+  };
+  const scoreStroke = getScoreStroke(score.overallScore);
 
   const getRecommendationBadge = (rec: IValueInvestingScore['recommendation']) => {
     // Contrasto dark: ogni badge ha il suo dark:text-* — senza, in dark resta
@@ -122,7 +123,7 @@ export const VerdictCard: React.FC<IVerdictCardProps> = ({ score, history, repor
                 strokeDasharray={RING_C}
                 strokeDashoffset={RING_C * (1 - score.overallScore / 100)}
                 transform="rotate(-90 55 55)"
-                className={scoreColor.split(' ')[1]}
+                className={scoreStroke}
               />
               <text x={55} y={63} textAnchor="middle" fontSize={26} fontWeight={700} className={scoreFill}>
                 {score.overallScore}

@@ -4,7 +4,7 @@ import { Card } from '@/components/common';
 import { useTranslation } from '@/i18n';
 import { assessDataQuality, ANALYSIS_FIELD_LABEL_KEY } from '@/utils/data-quality';
 import { isMockProvenance } from '@/data/mock';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, Trash2 } from 'lucide-react';
 
 // Campi del pannello dati, raggruppati per sezione (PR7: tabella editabile inline)
 const FIELD_GROUPS: {
@@ -103,7 +103,7 @@ const CriteriaTable: React.FC<{ value: ICriterionConfig[] }> = ({ value }) => {
 // con tab interna per i criteri di valutazione
 type InnerTab = 'data' | 'criteria';
 
-export const FinancialsPanel: React.FC<IFinancialsPanelProps> = ({ value, onChange, provenance, criteria }) => {
+export const FinancialsPanel: React.FC<IFinancialsPanelProps> = ({ value, onChange, provenance, criteria, onClearSearch }) => {
   const { t } = useTranslation();
   // tab interna del pannello: 'data' (tabella editabile) | 'criteria' (solo lettura)
   const [innerTab, setInnerTab] = useState<InnerTab>('data');
@@ -159,6 +159,19 @@ export const FinancialsPanel: React.FC<IFinancialsPanelProps> = ({ value, onChan
             </button>
           );
         })}
+        {/* pulsante "pulisci ricerca" (trash) ancorato a destra della tablist:
+            non serve scorrere tutta la pagina per cancellare la ricerca */}
+        {onClearSearch && (
+          <button
+            type="button"
+            onClick={onClearSearch}
+            aria-label={t('form.newSearch')}
+            title={t('form.newSearch')}
+            className="ml-auto shrink-0 self-center p-2 rounded-lg text-gray-400 hover:text-danger-600 hover:bg-danger-50 dark:text-gray-500 dark:hover:text-danger-400 dark:hover:bg-danger-500/10 transition-colors"
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+        )}
       </div>
 
       {innerTab === 'data' && (

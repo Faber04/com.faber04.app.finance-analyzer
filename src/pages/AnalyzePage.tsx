@@ -389,6 +389,7 @@ export const AnalyzePage: React.FC = () => {
                 provenance={draftProvenance}
                 onChange={handleDraftChange}
                 criteria={DEFAULT_CRITERIA}
+                onClearSearch={handleNewSearch}
               />
             </>
           )}
